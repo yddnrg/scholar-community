@@ -1,23 +1,30 @@
 import Vue from 'vue'
 import VueRouter from 'vue-router'
 import Home from '../views/Home.vue'
+import Mainpage from "../views/Mainpage.vue"
+import Search from "../views/Search.vue"
+import Information from "../views/Information.vue"
+import Login from "../views/Login.vue"
+import Portal from "../views/Portal.vue"
 
 Vue.use(VueRouter)
 
+const originalPush = VueRouter.prototype.push
+VueRouter.prototype.push = function push(location) {
+  return originalPush.call(this, location).catch(err => err)
+}
+//防止重复跳转同一个路由
+
 const routes = [
   {
-    path: '/',
-    name: 'Home',
-    component: Home
+    path: '/', component: Home, redirect: "/Mainpage", children: [
+      { path: '/Mainpage', component: Mainpage },
+      { path: "/Search", component: Search },
+      { path: "Information", component: Information },
+      { path: "Portal", component: Portal }
+    ]
   },
-  {
-    path: '/about',
-    name: 'About',
-    // route level code-splitting
-    // this generates a separate chunk (about.[hash].js) for this route
-    // which is lazy-loaded when the route is visited.
-    component: () => import(/* webpackChunkName: "about" */ '../views/About.vue')
-  }
+  { path: "/Login", component: Login }
 ]
 
 const router = new VueRouter({
