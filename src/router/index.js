@@ -20,8 +20,8 @@ const routes = [
     path: '/', component: Home, redirect: "/Mainpage", children: [
       { path: '/Mainpage', component: Mainpage },
       { path: "/Search", component: Search },
-      { path: "Information", component: Information },
-      { path: "Portal", component: Portal }
+      { path: "/Information/:id", component: Information },
+      { path: "/Portal", component: Portal }
     ]
   },
   { path: "/Login", component: Login }
