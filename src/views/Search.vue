@@ -19,7 +19,11 @@
               :value="item.value"
             ></el-option>
           </el-select>
-          <el-button slot="append" icon="el-icon-search"></el-button
+          <el-button
+            slot="append"
+            icon="el-icon-search"
+            @click="search"
+          ></el-button
           ><el-divider
             direction="vertical"
             slot="append"
@@ -152,9 +156,56 @@
       </div>
     </div>
     <div class="search_list">
-      <div v-for="item in search_result" :key="item.id" class="list_card">
-        <div class="title">{{ item.title }}</div>
+      <div v-for="item in page_show" :key="item.id" class="list_card">
+        <div>
+          <span class="title">{{ item.title }}</span>
+        </div>
+        <div>
+          <span
+            class="author"
+            v-for="(author, index) in item.authors"
+            :key="index"
+            v-if="index < 3"
+          >
+            {{ author }} </span
+          ><span class="date">{{ item.date }}</span>
+        </div>
+        <div class="abstract">摘要：{{ item.abstract }}</div>
+        <div>
+          <span
+            class="keywords"
+            v-for="(keyword, index) in item.keywords"
+            :key="index"
+            v-if="index < 5"
+          >
+            {{ keyword }}
+          </span>
+        </div>
+        <div style="margin: 10px 0">
+          <div class="button" @click="information(item.id)">
+            <i class="el-icon-reading"></i>查看详情
+          </div>
+          <div class="button" @click="collect(item.id)">
+            <i class="el-icon-folder-add"></i>加入收藏
+          </div>
+          <div class="card_foot">
+            <span style="margin-right: 10px">被引:{{ item.cited }}</span
+            ><span>下载:{{ item.download }}</span>
+          </div>
+        </div>
       </div>
+    </div>
+    <div style="height: 10px; border-top: 1px solid #ccc"></div>
+    <div style="text-align: center; padding: 20px 0">
+      <el-pagination
+        background
+        layout="prev, pager, next,sizes"
+        :current-page.sync="current_page"
+        :page-size.sync="page_size"
+        :page-sizes="[5, 10, 20, 40]"
+        :total="search_result.length"
+      >
+      </el-pagination>
     </div>
   </div>
 </template>
@@ -167,6 +218,8 @@ export default {
       select: "", //检索类别
       order: 1, //排序选项
       is_advance: false,
+      current_page: 1, //当前页数
+      page_size: 10, //一页条数
       advance_search_1: "", //检索关键字
       advance_search_2: "",
       advance_search_3: "",
@@ -263,33 +316,156 @@ export default {
           },
         ],
       },
+      total_result: 1000,
+      // page_show: [], //当前显示的条目
       search_result: [
         {
           id: 123456,
           title: "文献是十三订饭三分",
-          author: ["sjfkd", "sfjkdl", "dsjfkd", "dslfj"],
+          authors: ["作者1", "作者2", "作者3", "作者4"],
           abstract:
             "值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。",
           date: "2021-11-20",
-          keywords: ["pintos", "kejfi", "dfjkdjf"],
+          keywords: [
+            "关键词1",
+            "关键词2",
+            "关键词3",
+            "关键词4",
+            "关键词5",
+            "关键词6",
+          ],
+          cited: 54,
+          download: 100,
+        },
+        {
+          id: 123457,
+          title: "文献是",
+          authors: ["作者1", "作者2", "作者3", "作者4"],
+          abstract:
+            "值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。",
+          date: "2021-11-20",
+          keywords: [
+            "关键词1",
+            "关键词2",
+            "关键词3",
+            "关键词4",
+            "关键词5",
+            "关键词6",
+          ],
+          cited: 545,
+          download: 102,
+        },
+        {
+          id: 123458,
+          title: "文献是",
+          authors: ["作者1", "作者2", "作者3", "作者4"],
+          abstract:
+            "值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。",
+          date: "2021-11-20",
+          keywords: [
+            "关键词1",
+            "关键词2",
+            "关键词3",
+            "关键词4",
+            "关键词5",
+            "关键词6",
+          ],
+          cited: 54,
+          download: 100,
+        },
+        {
+          id: 1234112,
+          title: "文献是十三订饭三分",
+          authors: ["作者1", "作者2", "作者3", "作者4"],
+          abstract:
+            "值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。",
+          date: "2021-11-20",
+          keywords: [
+            "关键词1",
+            "关键词2",
+            "关键词3",
+            "关键词4",
+            "关键词5",
+            "关键词6",
+          ],
+          cited: 54,
+          download: 100,
+        },
+        {
+          id: 12348787,
+          title: "文献是十三订饭三分",
+          authors: ["作者1", "作者2", "作者3", "作者4"],
+          abstract:
+            "值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。",
+          date: "2021-11-20",
+          keywords: [
+            "关键词1",
+            "关键词2",
+            "关键词3",
+            "关键词4",
+            "关键词5",
+            "关键词6",
+          ],
+          cited: 54,
+          download: 100,
+        },
+        {
+          id: 124456,
+          title: "文献是十三订饭三分",
+          authors: ["作者1", "作者2", "作者3", "作者4"],
+          abstract:
+            "值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。",
+          date: "2021-11-20",
+          keywords: [
+            "关键词1",
+            "关键词2",
+            "关键词3",
+            "关键词4",
+            "关键词5",
+            "关键词6",
+          ],
+          cited: 54,
+          download: 100,
         },
       ],
     };
   },
   methods: {
-    search() {},
-    search_in_result() {},
-    advance_search() {},
-    advance_search_in_result() {},
+    search() {
+      console.log(this.page_size);
+    }, //搜索
+    search_in_result() {}, //在结果中搜索
+    advance_search() {}, //高级搜索
+    advance_search_in_result() {}, //高级搜索在结果中
     advance() {
+      //高级搜索切换
       if (this.is_advance) this.is_advance = false;
       else this.is_advance = true;
     },
     set_order(type) {
+      //排序
       console.log(type);
       this.order = type;
+      //>>>>>>>>>>>>>>>
+    },
+    information(id) {
+      //查看详情
+      console.log("查看详情" + id);
+    },
+    collect(id) {
+      //添加收藏
+      console.log("收藏" + id);
+    },
+    page_change() {
+      console.log(1);
+      this.page_show = [];
+      var start = this.page_size * (this.current_page - 1);
+      var end = this.page_size * this.current_page;
+      for (var i = start; i <= end; i++)
+        this.page_show.push(this.search_result[i]);
     },
     reset() {
+      //重置
       this.advance_search_1 = "";
       this.advance_search_2 = "";
       this.advance_search_3 = "";
@@ -301,6 +477,14 @@ export default {
       this.date_range = "";
     },
   },
+  computed: {
+    page_show() {
+      return this.search_result.slice(
+        this.page_size * (this.current_page - 1),
+        this.page_size * this.current_page
+      );
+    },
+  },
 };
 </script>
 
@@ -309,7 +493,9 @@ export default {
   width: 65%;
   height: 100%;
   margin: 0 auto;
-  background-color: rgba(240, 240, 240, 0.8);
+  background-color: #ffffff;
+  font-family: "Microsoft YaHei";
+  min-width: 700px;
 }
 .search_box {
   // background-color: blue;
@@ -332,6 +518,7 @@ export default {
 }
 .search_list {
   margin-top: 40px;
+  min-height: 450px;
 }
 .search_set {
   font-size: 17px;
@@ -348,5 +535,90 @@ export default {
 }
 .order:hover {
   color: #0f5de5;
+  cursor: pointer;
+}
+.card_foot {
+  float: right;
+  font-size: 13px;
+  color: #666666;
+}
+.list_card {
+  padding: 10px 35px;
+  border-top: 1px dashed #ccc;
+  border-right: 1px solid #ccc;
+  border-left: 1px solid #ccc;
+}
+.title {
+  display: inline-block;
+  padding: 7px 0;
+  font-size: 20px;
+  font-family: "Microsoft YaHei";
+  font-weight: bold;
+  color: #215db1;
+  user-select: none;
+}
+.title:hover {
+  color: #ff6c00;
+  cursor: pointer;
+}
+.author {
+  font-size: 13px;
+  color: #666666;
+  display: inline-block;
+  padding: 7px 7px;
+  user-select: none;
+}
+.author:hover {
+  color: #ff6c00;
+  cursor: pointer;
+}
+.date {
+  float: right;
+  margin-right: 100px;
+  font-size: 13px;
+  user-select: none;
+  color: #666666;
+}
+.abstract {
+  font-size: 12px;
+  color: #666666;
+  user-select: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.keywords:hover {
+  cursor: pointer;
+  color: #ff6c00;
+}
+.keywords {
+  font-size: 13px;
+  color: #666666;
+  display: inline-block;
+  padding: 7px 5px;
+  text-decoration: underline;
+}
+.button {
+  font-size: 14px;
+  color: #417dc9;
+  display: inline-block;
+  padding: 4px 10px;
+  margin-right: 15px;
+  border-radius: 5px;
+  border: 1px solid #417dc9;
+  user-select: none;
+}
+.button:hover {
+  background-color: #417dc9;
+  color: white;
+  cursor: pointer;
+}
+/deep/.el-icon-reading {
+  padding-right: 4px;
+}
+/deep/.el-icon-folder-add {
+  padding-right: 4px;
 }
 </style>
