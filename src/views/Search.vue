@@ -158,7 +158,9 @@
     <div class="search_list">
       <div v-for="item in page_show" :key="item.id" class="list_card">
         <div>
-          <span class="title">{{ item.title }}</span>
+          <span class="title" @click="information(item.id)">{{
+            item.title
+          }}</span>
         </div>
         <div>
           <span
@@ -450,6 +452,9 @@ export default {
     },
     information(id) {
       //查看详情
+      // this.$router.push("Information/" + id);
+      const { href } = this.$router.resolve("/Information/" + id);
+      window.open(href, "_blank");
       console.log("查看详情" + id);
     },
     collect(id) {
@@ -563,7 +568,7 @@ export default {
 }
 .author {
   font-size: 13px;
-  color: #666666;
+  color: #417dc9;
   display: inline-block;
   padding: 7px 7px;
   user-select: none;
@@ -595,7 +600,7 @@ export default {
 }
 .keywords {
   font-size: 13px;
-  color: #666666;
+  color: #417dc9;
   display: inline-block;
   padding: 7px 5px;
   text-decoration: underline;
