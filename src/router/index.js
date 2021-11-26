@@ -7,8 +7,10 @@ import Information from "../views/Information.vue"
 import Login from "../views/Login.vue"
 import Portal from "../views/Portal.vue"
 import Passage from "../views/Passage.vue"
+import vueToPdf from 'vue-to-pdf'//用于导出文献pdf
 
 Vue.use(VueRouter)
+Vue.use(vueToPdf)
 
 const originalPush = VueRouter.prototype.push
 VueRouter.prototype.push = function push(location) {

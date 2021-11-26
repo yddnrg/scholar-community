@@ -1,8 +1,96 @@
 <template>
   <div class="whole">
     <el-container>
-      <el-aside width="260px"><div></div></el-aside
-      ><el-main>main</el-main></el-container
+      <el-aside
+        width="260px"
+        style="border: 1px solid #e5e5e5; user-select: none"
+        ><div class="aside">
+          <div
+            style="
+              text-align: center;
+              font-size: 20px;
+              font-weight: 600;
+              line-height: 50px;
+              border-bottom: 1px solid #e5e5e5;
+            "
+          >
+            文献目录
+          </div>
+          <div class="index" style="font-weight: 550" @click="jump('title')">
+            {{ passage.title }}
+          </div>
+          <div
+            v-for="(p, index) in passage.content"
+            :key="index"
+            class="index"
+            style="font-weight: 500"
+            @click="jump(index)"
+          >
+            {{ p.subtitle }}
+          </div>
+          <div class="index" @click="jump('refer')">参考文献</div>
+        </div></el-aside
+      ><el-main
+        style="
+          border-top: 1px solid #e5e5e5;
+          border-right: 1px solid #e5e5e5;
+          min-width: 700px;
+        "
+        ><div style="float: right; margin: 20px 20px">
+          <div class="button"><i class="el-icon-folder-add"></i>加入收藏</div>
+          <div class="button" @click="savePdf">
+            <i class="el-icon-download"></i>下载
+          </div>
+        </div>
+        <div id="exportPdf" ref="exportPdf" style="padding: 40px">
+          <div class="title" id="title">{{ passage.title }}</div>
+          <div style="text-align: center">
+            <span
+              v-for="author in passage.authors"
+              :key="author"
+              class="author"
+              >{{ author }}</span
+            >
+          </div>
+          <div style="text-align: center">
+            <span
+              v-for="orga in passage.organisations"
+              :key="orga"
+              class="organisation"
+              >{{ orga }}</span
+            >
+          </div>
+          <div class="abstract">
+            <span style="font-weight: 600">摘 &nbsp; &nbsp; 要：</span
+            ><span>{{ passage.abstract }}</span>
+          </div>
+          <div>
+            <span style="font-weight: 600">关 键 词：</span>
+            <span
+              v-for="keyword in passage.keywords"
+              :key="keyword"
+              class="keyword"
+              >{{ keyword }}</span
+            >
+          </div>
+          <div>
+            <div v-for="(p, index) in passage.content" :key="index">
+              <div class="subtitle" :id="index">{{ p.subtitle }}</div>
+              <div class="paragraph">{{ p.paragraph }}</div>
+            </div>
+          </div>
+          <div>
+            <div class="refer" id="refer">参考文献</div>
+            <div
+              v-for="(refer, index) in passage.reference"
+              :key="index"
+              class="refer_list"
+            >
+              [{{ index + 1 }}]. {{ refer }}
+            </div>
+          </div>
+        </div>
+      </el-main></el-container
     >
   </div>
 </template>
@@ -13,7 +101,7 @@ export default {
     return {
       id: "",
       passage: {
-        titile: "基于腔体约束激光诱导击穿铝士矿光谱的参数优化",
+        title: "基于腔体约束激光诱导击穿铝士矿光谱的参数优化",
         authors: [
           "杨彦伟",
           "郝晓剑",
@@ -69,7 +157,17 @@ export default {
       },
     };
   },
-  methods: {},
+  methods: {
+    jump(index) {
+      document.getElementById(index).scrollIntoView({
+        behavior: "smooth",
+      });
+    },
+    //保存pdf
+    savePdf() {
+      this.$PDFSave(this.$refs.exportPdf, this.passage.title);
+    },
+  },
   mounted() {
     var id = this.$route.params.id;
     this.id = id;
@@ -87,5 +185,99 @@ export default {
   min-width: 700px;
   font-size: 17px;
   color: #666666;
+}
+/deep/.el-main {
+  padding: 0px;
+}
+.aside {
+  position: sticky;
+  top: 0px;
+}
+.index {
+  padding: 7px 15px;
+  border-bottom: 1px dashed #e5e5e5;
+  cursor: pointer;
+}
+.index:hover {
+  color: #417dc9;
+}
+.title {
+  font-size: 27px;
+  font-weight: 550;
+  padding: 20px 0;
+  color: #417dc9;
+  text-align: center;
+  margin-top: 40px;
+}
+.author {
+  display: inline-block;
+  padding: 7px 7px;
+  user-select: none;
+}
+.author:hover {
+  color: #417dc9;
+}
+.organisation {
+  display: inline-block;
+  padding: 7px 7px;
+  user-select: none;
+}
+.abstract {
+  padding-top: 7px;
+  line-height: 30px;
+}
+.keyword {
+  display: inline-block;
+  padding: 7px 7px;
+  user-select: none;
+}
+.keyword:hover {
+  color: #417dc9;
+}
+.subtitle {
+  color: #4092de;
+  font-size: 20px;
+  padding-top: 30px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed #4092de;
+}
+.paragraph {
+  padding: 12px 0;
+  line-height: 30px;
+  text-indent: 2em;
+}
+.refer {
+  text-align: center;
+  font-weight: 600;
+  font-size: 19px;
+  padding: 10px 0;
+}
+.refer_list {
+  font-size: 14px;
+  padding: 5px 0;
+}
+.button {
+  text-align: center;
+  display: inline-block;
+  font-size: 14px;
+  color: #417dc9;
+  padding: 4px 10px;
+  margin-left: 15px;
+  border-radius: 5px;
+  border: 1px solid #417dc9;
+  user-select: none;
+  height: 22px;
+  line-height: 22px;
+}
+.button:hover {
+  background-color: #417dc9;
+  color: white;
+  cursor: pointer;
+}
+/deep/.el-icon-folder-add {
+  padding-right: 4px;
+}
+/deep/.el-icon-download {
+  padding-right: 4px;
 }
 </style>
