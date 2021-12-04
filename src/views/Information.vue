@@ -6,7 +6,7 @@
         <i class="el-icon-reading"></i>在线阅读
       </div>
       <div class="button"><i class="el-icon-folder-add"></i>加入收藏</div>
-      <div class="button"><i class="el-icon-download"></i>下载</div>
+      <!-- <div class="button"><i class="el-icon-download"></i>下载</div> -->
       <div class="button"><i class="el-icon-link"></i>分享</div>
     </div>
     <div class="li">

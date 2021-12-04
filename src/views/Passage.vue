@@ -189,9 +189,12 @@ export default {
 /deep/.el-main {
   padding: 0px;
 }
+/deep/.el-aside {
+  overflow: unset;
+}
 .aside {
   position: sticky;
-  top: 0px;
+  top: 0;
 }
 .index {
   padding: 7px 15px;
