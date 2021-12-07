@@ -101,6 +101,7 @@ export default {
     return {
       id: "",
       passage: {
+        id: "1121",
         title: "基于腔体约束激光诱导击穿铝士矿光谱的参数优化",
         authors: [
           "杨彦伟",

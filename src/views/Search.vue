@@ -138,21 +138,30 @@
         class="order"
         :class="order == 1 ? 'order_choose' : 'order'"
       >
-        时间
+        时间<i
+          class="el-icon-sort-down"
+          :class="order == 1 ? 'show' : 'visible'"
+        ></i>
       </div>
       <div
         @click="set_order(2)"
         class="order"
         :class="order == 2 ? 'order_choose' : 'order'"
       >
-        下载量
+        下载量<i
+          class="el-icon-sort-down"
+          :class="order == 2 ? 'show' : 'visible'"
+        ></i>
       </div>
       <div
         @click="set_order(3)"
         class="order"
         :class="order == 3 ? 'order_choose' : 'order'"
       >
-        引用量
+        引用量<i
+          class="el-icon-sort-down"
+          :class="order == 3 ? 'show' : 'visible'"
+        ></i>
       </div>
     </div>
     <div class="search_list">
@@ -233,34 +242,14 @@ export default {
       date_range: "", //检索的时间范围
       advance_options: [
         //高级检索分类
-        {
-          value: "选项1",
-          label: "关键词",
-        },
-        {
-          value: "选项2",
-          label: "篇名",
-        },
-        {
-          value: "选项3",
-          label: "作者",
-        },
-        {
-          value: "选项4",
-          label: "单位",
-        },
-        {
-          value: "选项5",
-          label: "摘要",
-        },
-        {
-          value: "选项6",
-          label: "分类号",
-        },
-        {
-          value: "选项7",
-          label: "DOI",
-        },
+        { value: "选项1", label: "关键词" },
+        { value: "选项2", label: "篇名" },
+        { value: "选项3", label: "作者" },
+        { value: "xul", label: "学科领域" },
+        { value: "选项4", label: "单位" },
+        { value: "选项5", label: "摘要" },
+        { value: "选项6", label: "分类号" },
+        { value: "选项7", label: "DOI" },
       ],
       advance_logic: [
         //高级检索逻辑
@@ -532,8 +521,14 @@ export default {
 }
 .order {
   display: inline;
-  margin: 0 10px;
+  margin: 0 5px;
   user-select: none;
+}
+.visible {
+  visibility: hidden;
+}
+.show {
+  visibility: unset;
 }
 .order_choose {
   color: #0f5de5;
