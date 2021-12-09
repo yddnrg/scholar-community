@@ -137,6 +137,9 @@ export default {
   min-width: 700px;
   font-size: 17px;
   color: #666666;
+  padding: 5px 40px;
+  box-shadow: 0 0 6px rgba(207, 216, 221, 0.63),
+    0 4px 6px rgba(207, 216, 221, 0.63);
 }
 .title {
   font-size: 27px;

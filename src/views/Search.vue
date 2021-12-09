@@ -136,32 +136,30 @@
       <div
         @click="set_order(1)"
         class="order"
-        :class="order == 1 ? 'order_choose' : 'order'"
+        :class="order == 1 || order == 4 ? 'order_choose' : 'order'"
       >
-        时间<i
-          class="el-icon-sort-down"
-          :class="order == 1 ? 'show' : 'visible'"
-        ></i>
+        时间<span :class="order == 1 || order == 4 ? 'show' : 'visible'"
+          ><i :class="order == 4 ? 'el-icon-sort-up' : 'el-icon-sort-down'"></i
+        ></span>
       </div>
       <div
         @click="set_order(2)"
         class="order"
-        :class="order == 2 ? 'order_choose' : 'order'"
+        :class="order == 2 || order == 5 ? 'order_choose' : 'order'"
       >
-        下载量<i
-          class="el-icon-sort-down"
-          :class="order == 2 ? 'show' : 'visible'"
-        ></i>
+        下载量<span :class="order == 2 || order == 5 ? 'show' : 'visible'"
+          ><i :class="order == 5 ? 'el-icon-sort-up' : 'el-icon-sort-down'"></i
+        ></span>
       </div>
       <div
         @click="set_order(3)"
         class="order"
-        :class="order == 3 ? 'order_choose' : 'order'"
+        :class="order == 3 || order == 6 ? 'order_choose' : 'order'"
       >
-        引用量<i
-          class="el-icon-sort-down"
-          :class="order == 3 ? 'show' : 'visible'"
-        ></i>
+        引用量
+        <span :class="order == 3 || order == 6 ? 'show' : 'visible'"
+          ><i :class="order == 6 ? 'el-icon-sort-up' : 'el-icon-sort-down'"></i
+        ></span>
       </div>
     </div>
     <div class="search_list">
@@ -206,7 +204,7 @@
         </div>
       </div>
     </div>
-    <div style="height: 10px; border-top: 1px solid #ccc"></div>
+    <div style="height: 10px; border-top: 1px dashed #ccc"></div>
     <div style="text-align: center; padding: 20px 0">
       <el-pagination
         background
@@ -215,6 +213,7 @@
         :page-size.sync="page_size"
         :page-sizes="[5, 10, 20, 40]"
         :total="search_result.length"
+        @current-change="change_page"
       >
       </el-pagination>
     </div>
@@ -351,7 +350,7 @@ export default {
           title: "文献是",
           authors: ["作者1", "作者2", "作者3", "作者4"],
           abstract:
-            "值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。",
+            "值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。",
           date: "2021-11-20",
           keywords: [
             "关键词1",
@@ -422,9 +421,7 @@ export default {
     };
   },
   methods: {
-    search() {
-      console.log(this.page_size);
-    }, //搜索
+    search() {}, //搜索
     search_in_result() {}, //在结果中搜索
     advance_search() {}, //高级搜索
     advance_search_in_result() {}, //高级搜索在结果中
@@ -435,9 +432,12 @@ export default {
     },
     set_order(type) {
       //排序
-      console.log(type);
-      this.order = type;
+      // console.log(type);
+      if (this.order === type) {
+        this.order = type + 3;
+      } else this.order = type;
       //>>>>>>>>>>>>>>>
+      //需要重新获取
     },
     information(id) {
       //查看详情
@@ -450,13 +450,8 @@ export default {
       //添加收藏
       console.log("收藏" + id);
     },
-    page_change() {
-      console.log(1);
-      this.page_show = [];
-      var start = this.page_size * (this.current_page - 1);
-      var end = this.page_size * this.current_page;
-      for (var i = start; i <= end; i++)
-        this.page_show.push(this.search_result[i]);
+    change_page(cur_page) {
+      console.log(cur_page);
     },
     reset() {
       //重置
@@ -490,6 +485,8 @@ export default {
   background-color: #ffffff;
   font-family: "Microsoft YaHei";
   min-width: 700px;
+  box-shadow: 0 0 6px rgba(207, 216, 221, 0.63),
+    0 4px 6px rgba(207, 216, 221, 0.63);
 }
 .search_box {
   // background-color: blue;
@@ -545,8 +542,8 @@ export default {
 .list_card {
   padding: 10px 35px;
   border-top: 1px dashed #ccc;
-  border-right: 1px solid #ccc;
-  border-left: 1px solid #ccc;
+  // border-right: 1px solid #ccc;
+  // border-left: 1px solid #ccc;
 }
 .title {
   display: inline-block;
@@ -587,7 +584,7 @@ export default {
   text-overflow: ellipsis;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
 }
 .keywords:hover {
   cursor: pointer;
