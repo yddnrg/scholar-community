@@ -19,8 +19,9 @@ VueRouter.prototype.push = function push(location) {
 //防止重复跳转同一个路由
 
 const routes = [
+  { path: '/', redirect: "/Home" },
   {
-    path: '/', component: Home, redirect: "/Mainpage", children: [
+    path: '/Home', component: Home, redirect: "/Mainpage", children: [
       { path: '/Mainpage', component: Mainpage },
       { path: "/Search", component: Search },
       { path: "/Information/:id", component: Information },
