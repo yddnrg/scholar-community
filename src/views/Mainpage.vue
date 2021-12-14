@@ -1,12 +1,17 @@
 <template>
   <div>
     <!--<div><el-button @click="search">搜索</el-button></div>-->
-    <el-menu :default-active="activeIndex" class="el-menu-demo" mode="horizontal" @select="handleSelect">
-  <el-menu-item index="1" @click="turnportal">个人中心</el-menu-item>
-  <el-menu-item index="2" @click="turnhistory">浏览记录</el-menu-item>
-  <el-menu-item index="3">我的收藏</el-menu-item>
-</el-menu>
-        <div class="search_box">
+    <el-menu
+      :default-active="activeIndex"
+      class="el-menu-demo"
+      mode="horizontal"
+      @select="handleSelect"
+    >
+      <el-menu-item index="1" @click="turnportal">个人中心</el-menu-item>
+      <el-menu-item index="2" @click="turnhistory">浏览记录</el-menu-item>
+      <el-menu-item index="3">我的收藏</el-menu-item>
+    </el-menu>
+    <div class="search_box">
       <div class="search_input">
         <el-input
           placeholder="请输入需要检索的文献信息..."
@@ -47,78 +52,50 @@
           ></el-input
         >
       </div>
-    
+
       <div class="left">
         <el-container>
-  <el-header>
-<span class="title">热门搜索</span>
-  </el-header>
-  
-  <el-table
-  :data="currenttitle">
-   <el-table-column
-  label="排名"
-  prop="rank"
-  width="50"
-  >
-  </el-table-column>
-  <el-table-column 
-  label="标题"
-  prop="title"
-  width="400"
-  >
-  </el-table-column>
-  <el-table-column>
-    <el-button type="text" @click="search">
-      查看
-    </el-button>
-  </el-table-column>
+          <el-header>
+            <span class="title">热门搜索</span>
+          </el-header>
 
-  </el-table>
-</el-container>
-        </div>
-
+          <el-table :data="currenttitle">
+            <el-table-column label="排名" prop="rank" width="50">
+            </el-table-column>
+            <el-table-column label="标题" prop="title" width="400">
+            </el-table-column>
+            <el-table-column>
+              <el-button type="text" @click="search"> 查看 </el-button>
+            </el-table-column>
+          </el-table>
+        </el-container>
+      </div>
 
       <div class="right">
         <el-container>
-  <el-header>
-    <span class="title">知名学者</span>
-  </el-header>
-  <el-table
-  :data="currentauthor">
-  <el-table-column
-  prop="rank"
-  label="排名"
-  width="100">
-
-  </el-table-column>
-<el-table-column 
-prop="name"
-label="姓名"
-width="100">
-</el-table-column>
-<el-table-column
-prop="num"
-label="论文数"
-width="150">
-</el-table-column>
-  <el-table-column>
-    <el-button type="text" @click="search">
-      查看作者文章
-    </el-button>
-  </el-table-column>
-  </el-table>
-</el-container>
-
-        </div>
-
+          <el-header>
+            <span class="title">知名学者</span>
+          </el-header>
+          <el-table :data="currentauthor">
+            <el-table-column prop="rank" label="排名" width="100">
+            </el-table-column>
+            <el-table-column prop="name" label="姓名" width="100">
+            </el-table-column>
+            <el-table-column prop="num" label="论文数" width="150">
+            </el-table-column>
+            <el-table-column>
+              <el-button type="text" @click="search"> 查看作者文章 </el-button>
+            </el-table-column>
+          </el-table>
+        </el-container>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
 export default {
-  created(){
+  created() {
     this.changecurrent();
   },
   data() {
@@ -138,51 +115,50 @@ export default {
       advance_logic_1: "", //逻辑链接
       advance_logic_2: "",
       date_range: "", //检索的时间范围
-      currenttitle:[
+      currenttitle: [
         {
-           title:'',
-           rank:''
-        }
+          title: "",
+          rank: "",
+        },
       ],
-      currentauthor:[
+      currentauthor: [
         {
-           name:'',
-           num:'',
-           rank:''
-        }
+          name: "",
+          num: "",
+          rank: "",
+        },
       ],
-      titlenum:3,
-      title_list:[
+      titlenum: 3,
+      title_list: [
         {
-          title:'文章一1322233333333344444444444',
-          rank:'1'
+          title: "文章一1322233333333344444444444",
+          rank: "1",
         },
         {
-          title:'文章二',
-          rank:'2'
+          title: "文章二",
+          rank: "2",
         },
         {
-          title:'文章三',
-          rank:'3'
-        }
-
+          title: "文章三",
+          rank: "3",
+        },
       ],
-      typenum:3,
-      author_list:[
+      typenum: 3,
+      author_list: [
         {
-          name:'张三',
-          num:12333,
-          rank:1
+          name: "张三",
+          num: 12333,
+          rank: 1,
         },
         {
-          name:'李四',
-          num:123,
-          rank:2
+          name: "李四",
+          num: 123,
+          rank: 2,
         },
         {
-          name:'王五',
-          num:12,
-          rank:3
+          name: "王五",
+          num: 12,
+          rank: 3,
         },
       ],
       advance_options: [
@@ -278,33 +254,33 @@ export default {
     search() {
       this.$router.push("/Search");
     },
-    turnportal(){
-      this.$router.push('/Portal');
+    turnportal() {
+      this.$router.push("/Portal");
     },
-    turnhistory(){
-      this.$router.push('/History');
+    turnhistory() {
+      this.$router.push("/History");
     },
-    changecurrent(){
-      this.currenttitle=[];
-      this.currentauthor=[];
-      for(var i=0;i<this.titlenum;i++){
-        var a={
-          title:'',
-          rank:''
-        }
-        a.title=this.title_list[i].title;
-        a.rank=this.title_list[i].rank;
+    changecurrent() {
+      this.currenttitle = [];
+      this.currentauthor = [];
+      for (var i = 0; i < this.titlenum; i++) {
+        var a = {
+          title: "",
+          rank: "",
+        };
+        a.title = this.title_list[i].title;
+        a.rank = this.title_list[i].rank;
         this.currenttitle.push(a);
       }
-      for(var i=0;i<this.typenum;i++){
-        var b={
-          name:'',
-          num:'',
-          rank:''
-        }
-        b.name=this.author_list[i].name;
-        b.num=this.author_list[i].num;
-        b.rank=this.author_list[i].rank;
+      for (var i = 0; i < this.typenum; i++) {
+        var b = {
+          name: "",
+          num: "",
+          rank: "",
+        };
+        b.name = this.author_list[i].name;
+        b.num = this.author_list[i].num;
+        b.rank = this.author_list[i].rank;
         this.currentauthor.push(b);
       }
     },
@@ -446,25 +422,25 @@ export default {
   padding-right: 4px;
 }
 .left {
-    position: absolute;
-    width: 500px;
-    top: 230px;  /* 距离上面的像素 */
-    left: 0px;
-    bottom: 0px;
-    overflow-y: auto; /* 当内容过多时y轴出现滚动条 */
-  }
-  
-  .right {
-    position: absolute;
-    top: 230px;
-    left: 500px;
-    bottom: 0px;
-    right: 0px;  /* 距离右边0像素 */
-    padding: 10px;
-    overflow-y: auto; /* 当内容过多时y轴出现滚动条 */
-    /* background-color: red; */
-  }
-  .title {
+  position: absolute;
+  width: 500px;
+  top: 230px; /* 距离上面的像素 */
+  left: 0px;
+  bottom: 0px;
+  overflow-y: auto; /* 当内容过多时y轴出现滚动条 */
+}
+
+.right {
+  position: absolute;
+  top: 230px;
+  left: 500px;
+  bottom: 0px;
+  right: 0px; /* 距离右边0像素 */
+  padding: 10px;
+  overflow-y: auto; /* 当内容过多时y轴出现滚动条 */
+  /* background-color: red; */
+}
+.title {
   display: inline-block;
   padding: 7px 0;
   font-size: 20px;
@@ -472,7 +448,5 @@ export default {
   font-weight: bold;
   color: #215db1;
   user-select: none;
-
 }
-
 </style>
