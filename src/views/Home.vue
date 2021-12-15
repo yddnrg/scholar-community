@@ -77,9 +77,12 @@ export default {
 
 <style lang="less" scoped>
 .header {
-  background-color: rgba(240, 240, 240, 0.8);
+  background-color: rgba(247, 247, 247, 0.8);
   height: 60px;
   line-height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
   // vertical-align: center;
 }
 .title {
@@ -106,7 +109,7 @@ export default {
 }
 .menu:hover {
   color: #ff6c00;
-  background-color: rgb(230, 230, 230);
+  background-color: rgba(230, 230, 230, 0.6);
 }
 .item {
   position: absolute;
