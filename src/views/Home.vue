@@ -1,13 +1,31 @@
 <template>
   <div>
     <div class="header">
-      <span class="title">学术成果交流平台</span>
+      <span class="title" @click="mainpage">学术成果交流平台</span>
       <span v-if="this.$store.state.isLogin === true" class="button_group"
         ><el-button @click="login" class="btn">登录</el-button
         ><el-button @click="login" class="btn">注册</el-button></span
-      ><span v-else class="usr"
+      ><span v-if="this.$store.state.isLogin === false" class="item">
+        <span @click="mainpage" class="menu">主页</span
+        ><span @click="search" class="menu">检索文献</span
+        ><span @click="personal" class="menu">个人中心</span
+        ><span @click="collect" class="menu">我的收藏</span>
+      </span>
+      <span v-if="this.$store.state.isLogin === false" class="usr"
         ><el-avatar :src="user_avatar" class="ava"></el-avatar
-        ><span class="name">{{ user_name }}</span></span
+        ><span class="name"
+          ><el-dropdown @command="handleCommand">
+            <span class="el-dropdown-link dropdown"
+              >{{ user_name }}<i class="el-icon-arrow-down el-icon--right"></i
+            ></span>
+            <el-dropdown-menu slot="dropdown">
+              <el-dropdown-item command="collect">我的收藏</el-dropdown-item>
+              <el-dropdown-item command="history">浏览记录</el-dropdown-item>
+              <!-- <el-dropdown-item command="verify">验证邮箱</el-dropdown-item> -->
+              <el-dropdown-item command="logout">退出登录</el-dropdown-item>
+            </el-dropdown-menu>
+          </el-dropdown></span
+        ></span
       >
     </div>
     <router-view></router-view>
@@ -26,6 +44,29 @@ export default {
     login() {
       this.$router.push("/Login");
     },
+    mainpage() {
+      this.$router.push("/Mainpage");
+    },
+    logout() {
+      alert("logout");
+    },
+    collect() {
+      alert("collect");
+    },
+    history() {
+      alert("history");
+    },
+    search() {
+      this.$router.push("/Search");
+    },
+    personal() {
+      alert("personal");
+    },
+    handleCommand(command) {
+      if (command === "logout") this.logout();
+      if (command === "collect") this.collect();
+      if (command === "history") this.history();
+    },
   },
   created() {
     this.user_avatar = window.sessionStorage.getItem("user_avatar");
@@ -38,16 +79,38 @@ export default {
 .header {
   background-color: rgba(240, 240, 240, 0.8);
   height: 60px;
-  position: relative;
-  vertical-align: center;
+  line-height: 60px;
+  // vertical-align: center;
 }
 .title {
   font-family: "Microsoft YaHei";
   color: #417dc9;
   font-size: 30px;
   font-weight: 600;
+  display: inline-block;
+  height: 100%;
   margin-left: 25px;
   line-height: 60px;
+  user-select: none;
+  cursor: pointer;
+}
+.menu {
+  font-size: 20px;
+  font-weight: 500;
+  color: #417dc9;
+  padding: 0 12px;
+  display: inline-block;
+  height: 100%;
+  user-select: none;
+  cursor: pointer;
+}
+.menu:hover {
+  color: #ff6c00;
+  background-color: rgb(230, 230, 230);
+}
+.item {
+  position: absolute;
+  right: 200px;
 }
 .button_group {
   position: absolute;
@@ -77,5 +140,9 @@ export default {
   line-height: 40px;
   margin-left: 50px;
   user-select: none;
+}
+.dropdown:hover {
+  color: #409eff;
+  cursor: pointer;
 }
 </style>
