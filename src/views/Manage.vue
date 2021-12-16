@@ -206,11 +206,81 @@
           </div>
         </el-tab-pane>
         <el-tab-pane label="门户审核">
-          <div class="table">
-            <el-table> </el-table></div
-        ></el-tab-pane>
+          <div class="box"></div>
+        </el-tab-pane>
         <el-tab-pane label="认领文献">
-          <div class="table">
+          <div class="box">
+            <div class="h3">申请人</div>
+            <div class="item">
+              用户名:
+              <span
+                class="user_name"
+                @click="watch_user(claim_refer.user_id)"
+                >{{ claim_refer.user_name }}</span
+              >
+            </div>
+            <div class="item">
+              用户ID: <span>{{ claim_refer.user_id }}</span>
+            </div>
+            <div class="h3">认领文献</div>
+            <div class="item">
+              文献标题:
+              <span
+                class="refer_title"
+                @click="watch_refer(claim_refer.refer_id)"
+              >
+                {{ claim_refer.refer_title }}</span
+              >
+            </div>
+            <div class="item">
+              文献ID: <span>{{ claim_refer.refer_id }}</span>
+            </div>
+            <div class="item">
+              关键字:
+              <span
+                class="keyword"
+                v-for="item in claim_refer.refer_keywords"
+                :key="item"
+                >{{ item }}</span
+              >
+            </div>
+            <div class="item">
+              作者:
+              <span
+                class="keyword"
+                v-for="item in claim_refer.refer_authors"
+                :key="item"
+                >{{ item.name }}</span
+              >
+            </div>
+            <div class="item">
+              摘要: <span>{{ claim_refer.refer_abstract }}</span>
+            </div>
+            <div class="footer_btn">
+              <el-button
+                style="width: 110px; margin: 0 30px"
+                type="success"
+                :disabled="!btn_pass"
+                @click="check_claim(true)"
+                >通过</el-button
+              ><el-button
+                style="width: 110px; margin: 0 30px"
+                type="warning"
+                :disabled="!btn_reject"
+                @click="check_claim(false)"
+                >拒绝</el-button
+              >
+              <el-button
+                style="width: 110px; margin: 0 30px"
+                type="primary"
+                :disabled="!btn_next"
+                :loading="loading"
+                @click="next_claim"
+                >下一个</el-button
+              >
+            </div>
+          </div>
+          <!-- <div class="table">
             <el-table :data="show_claim_list">
               <el-table-column prop="title" label="认领文献">
                 <template slot-scope="scope">
@@ -256,9 +326,8 @@
               :total="claim_list.length"
               @current-change="change_claim_page"
             >
-              <!-- 这里的total和上面的都要后端传全部总的 -->
             </el-pagination>
-          </div>
+          </div> -->
         </el-tab-pane>
       </el-tabs>
     </div>
@@ -366,44 +435,25 @@ export default {
             "jfjasdklfjsdnvklsjgiofhgsijgiernbkjgiojjkmksldfjskldjgioujsljg",
         },
       ],
-      check_list: [{}],
-      claim_list: [
-        {
-          claim_id: 1,
-          pid: 123454,
-          title: "bnkslfjsl",
-          user_id: 454654,
-          user_name: "sjflsjdf",
-        },
-        {
-          claim_id: 2,
-          pid: 124254,
-          title: "bnkslfjsl",
-          user_id: 446654,
-          user_name: "sjflsjdf",
-        },
-        {
-          claim_id: 3,
-          pid: 17854,
-          title: "bnkslfjsl",
-          user_id: 4547654,
-          user_name: "sjflsjdf",
-        },
-        {
-          claim_id: 4,
-          pid: 127854,
-          title: "bnkslfjsl",
-          user_id: 46654,
-          user_name: "sjflsjdf",
-        },
-        {
-          claim_id: 5,
-          pid: 1278454,
-          title: "bnkslfjsl",
-          user_id: 4598644,
-          user_name: "sjflsjdf",
-        },
-      ],
+      check_portal: {},
+      claim_refer: {
+        user_name: "认领人",
+        user_id: 45465,
+        refer_id: 456423,
+        refer_title: "论文标题jfkd",
+        refer_keywords: ["fjdkfj", "jfdlfjld", "jfsfj", "fjdkfj"],
+        refer_abstract: "sfdsjflskdflksdjfffffffsdlfkj",
+        refer_authors: [
+          { name: "作者1", aid: 1495 },
+          { name: "rflkjfkd", aid: 895323 },
+          { name: "作者51", aid: 144795 },
+          { name: "作者75", aid: 7755495 },
+        ],
+      },
+      loading: false,
+      btn_reject: true,
+      btn_pass: true,
+      btn_next: false,
     };
   },
   methods: {
@@ -428,12 +478,22 @@ export default {
       const { href } = this.$router.resolve("/Information/" + pid);
       window.open(href, "_blank");
     },
-    check_claim(claim_id, isPass) {
-      alert(claim_id + " " + isPass);
+    check_claim(isPass) {
+      alert(isPass);
+      this.btn_reject = false;
+      this.btn_pass = false;
+      this.btn_next = true;
+    },
+    next_claim() {
+      this.loading = true;
+
+      this.btn_reject = true;
+      this.btn_pass = true;
+      this.btn_next = false;
+      this.loading = false;
     },
     change_user_page(page) {},
     change_refer_page(page) {},
-    change_claim_page(page) {},
     set_order(type) {
       //排序
       // console.log(type);
@@ -455,12 +515,6 @@ export default {
       return this.refer_list.slice(
         this.refer_page_size * (this.current_refer_page - 1),
         this.refer_page_size * this.current_refer_page
-      );
-    },
-    show_claim_list() {
-      return this.claim_list.slice(
-        this.claim_page_size * (this.current_claim_page - 1),
-        this.claim_page_size * this.current_claim_page
       );
     },
   },
@@ -571,15 +625,43 @@ export default {
 .refer_title {
   user-select: none;
   cursor: pointer;
+  color: #0f5de5;
 }
 .refer_title:hover {
-  color: #0f5de5;
+  color: #ff6c00;
 }
 .user_name {
   user-select: none;
   cursor: pointer;
+  color: #0f5de5;
 }
 .user_name:hover {
-  color: #0f5de5;
+  color: #ff6c00;
+}
+.box {
+  width: 60%;
+  margin: 0 auto;
+}
+.h3 {
+  font-size: 25px;
+  font-weight: 600;
+  color: #215db1;
+  padding-bottom: 5px;
+  padding-top: 10px;
+  border-bottom: 1px dashed #ccc;
+  user-select: none;
+}
+.item {
+  padding-top: 17px;
+  font-size: 17px;
+  color: #515a6e;
+  user-select: none;
+}
+.keyword {
+  padding: 0 7px;
+}
+.footer_btn {
+  margin-top: 50px;
+  text-align: center;
 }
 </style>
