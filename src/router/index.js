@@ -7,6 +7,7 @@ import Information from "../views/Information.vue"
 import Login from "../views/Login.vue"
 import Portal from "../views/Portal.vue"
 import Passage from "../views/Passage.vue"
+import Manage from "../views/Manage.vue"
 import vueToPdf from 'vue-to-pdf'//用于导出文献pdf
 
 Vue.use(VueRouter)
@@ -29,7 +30,8 @@ const routes = [
       { path: "/Portal", component: Portal }
     ]
   },
-  { path: "/Login", component: Login }
+  { path: "/Login", component: Login },
+  { path: "/Manage", component: Manage }
 ]
 
 const router = new VueRouter({

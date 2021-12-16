@@ -1,555 +1,475 @@
 <template>
-<div class="whole-manage"> 
-
- <div class="search_box1" v-if='a'>
-      <div class="search_input">
-        <el-input
-          placeholder="请输入需要检索的用户姓名..."
-          v-model="searchkeywords"
-        >
-          <el-select
-            v-model="select"
-            slot="prepend"
-            placeholder="检索类别"
-            style="width: 120px"
-          >
-            <el-option
-              v-for="item in advance_options"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            ></el-option>
-          </el-select>
-          <el-button
-            slot="append"
-            icon="el-icon-search"
-            @click="search"
-          ></el-button
-          ><el-divider
-            direction="vertical"
-            slot="append"
-            style="padding: 0 15px"
-          ></el-divider
-          ><el-button slot="append" @click="search_in_result"
-            >搜索</el-button
-          ><el-divider
-            direction="vertical"
-            slot="append"
-            style="padding: 0 15px"
-          ></el-divider
-          ></el-input
-        >
-      </div>
+  <div class="whole">
+    <div class="header">
+      <span class="title">后台管理</span
+      ><span class="btn" @click="out">退出后台</span>
     </div>
-
-
- <div class="search_box2" v-if='b'>
-      <div class="search_input">
-        <el-input
-          placeholder="请输入需要检索的用户姓名..."
-          v-model="searchkeywords"
-        >
-      
-          <el-select
-            v-model="select"
-            slot="prepend"
-            placeholder="检索类别"
-            style="width: 120px"
-          >
-            <el-option
-              v-for="item in advance_options"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            ></el-option>
-          </el-select>
-          <el-button
-            slot="append"
-            icon="el-icon-search"
-            @click="search"
-          ></el-button
-          ><el-divider
-            direction="vertical"
-            slot="append"
-            style="padding: 0 15px"
-          ></el-divider
-          ><el-button slot="append" @click="search_in_result"
-            >搜索</el-button
-          ><el-divider
-            direction="vertical"
-            slot="append"
-            style="padding: 0 15px"
-          ></el-divider
-          ></el-input
-        >
-      </div>
+    <div class="main">
+      <el-tabs tab-position="left">
+        <el-tab-pane label="用户管理">
+          <div class="search_input">
+            <el-input
+              placeholder="请输入需要检索的用户姓名或ID..."
+              v-model="s_user"
+            >
+              <el-button
+                slot="append"
+                icon="el-icon-search"
+                class="search_btn"
+                @click="search_user"
+              ></el-button
+            ></el-input>
+          </div>
+          <div class="table">
+            <el-table :data="show_user_list">
+              <el-table-column prop="user_id" label="用户ID"></el-table-column>
+              <el-table-column
+                prop="user_name"
+                label="用户名"
+              ></el-table-column>
+              <el-table-column
+                prop="user_email"
+                label="用户邮箱"
+              ></el-table-column>
+              <el-table-column prop="user_state" label="封禁状态"
+                ><template slot-scope="scope">
+                  <span
+                    v-if="scope.row.user_state === false"
+                    style="color: #409eff"
+                    >未封禁</span
+                  >
+                  <span v-if="scope.row.user_state === true" style="color: red"
+                    >已封禁</span
+                  >
+                </template>
+              </el-table-column>
+              <el-table-column prop="user_state" label="操作"
+                ><template slot-scope="scope">
+                  <el-button
+                    type="primary"
+                    @click="watch_user(scope.row.user_id)"
+                    >查看</el-button
+                  >
+                  <el-button
+                    v-if="scope.row.user_state === false"
+                    type="danger"
+                    @click="ban_user(scope.row.user_id)"
+                    >封禁</el-button
+                  >
+                  <el-button
+                    v-if="scope.row.user_state === true"
+                    type="success"
+                    @click="unban_user(scope.row.user_id)"
+                    >解封</el-button
+                  >
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+          <div style="text-align: center; padding: 13px 0">
+            <el-pagination
+              background
+              layout="prev, pager, next,sizes"
+              :current-page.sync="current_user_page"
+              :page-size.sync="user_page_size"
+              :page-sizes="[5, 10, 20, 40]"
+              :total="user_list.length"
+              @current-change="change_user_page"
+            >
+            </el-pagination>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane label="文献管理">
+          <div class="search_input">
+            <el-input placeholder="请输入需要检索的文献..." v-model="s_refer">
+              <el-select
+                v-model="select"
+                slot="prepend"
+                placeholder="检索类别"
+                style="width: 120px"
+                ><el-option
+                  v-for="item in refer_options"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                ></el-option
+              ></el-select>
+              <el-button
+                slot="append"
+                icon="el-icon-search"
+                class="search_btn"
+                @click="search_refer"
+              ></el-button
+            ></el-input>
+          </div>
+          <div class="search_set">
+            排序:
+            <div
+              @click="set_order(1)"
+              class="order"
+              :class="order == 1 || order == 4 ? 'order_choose' : 'order'"
+            >
+              时间<span :class="order == 1 || order == 4 ? 'show' : 'visible'"
+                ><i
+                  :class="order == 4 ? 'el-icon-sort-up' : 'el-icon-sort-down'"
+                ></i
+              ></span>
+            </div>
+            <div
+              @click="set_order(2)"
+              class="order"
+              :class="order == 2 || order == 5 ? 'order_choose' : 'order'"
+            >
+              下载量<span :class="order == 2 || order == 5 ? 'show' : 'visible'"
+                ><i
+                  :class="order == 5 ? 'el-icon-sort-up' : 'el-icon-sort-down'"
+                ></i
+              ></span>
+            </div>
+            <div
+              @click="set_order(3)"
+              class="order"
+              :class="order == 3 || order == 6 ? 'order_choose' : 'order'"
+            >
+              引用量
+              <span :class="order == 3 || order == 6 ? 'show' : 'visible'"
+                ><i
+                  :class="order == 6 ? 'el-icon-sort-up' : 'el-icon-sort-down'"
+                ></i
+              ></span>
+            </div>
+          </div>
+          <div class="table" style="height: 400px">
+            <el-table :data="show_refer_list">
+              <el-table-column type="expand">
+                <template slot-scope="scope">
+                  <el-form label-position="left" class="refer_expand">
+                    <el-form-item label="文献ID:"
+                      ><span>{{ scope.row.pid }}</span></el-form-item
+                    >
+                    <el-form-item label="文献标题:"
+                      ><span>{{ scope.row.title }}</span></el-form-item
+                    >
+                    <el-form-item label="文献作者:"
+                      ><span
+                        v-for="item in scope.row.authors"
+                        :key="item.aid"
+                        style="padding-right: 15px"
+                        >{{ item.name }}(ID:{{ item.aid }})</span
+                      ></el-form-item
+                    >
+                    <el-form-item label="关键词:"
+                      ><span
+                        v-for="item in scope.row.keywords"
+                        :key="item"
+                        style="padding-right: 15px"
+                        >{{ item }}</span
+                      ></el-form-item
+                    >
+                    <el-form-item label="摘要:">{{
+                      scope.row.abstract
+                    }}</el-form-item>
+                  </el-form>
+                </template>
+              </el-table-column>
+              <el-table-column prop="pid" label="文献ID"></el-table-column>
+              <el-table-column prop="title" label="文献标题"></el-table-column>
+              <el-table-column prop="authors" label="文献作者"
+                ><template slot-scope="scope">
+                  <span>{{ scope.row.authors[0].name }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作">
+                <template slot-scope="scope">
+                  <el-button type="primary" @click="watch_refer(scope.row.pid)"
+                    >查看</el-button
+                  >
+                  <el-button type="danger" @click="delete_refer(scope.row.pid)"
+                    >删除</el-button
+                  >
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+          <div style="text-align: center; padding: 13px 0">
+            <el-pagination
+              background
+              layout="prev, pager, next,sizes"
+              :current-page.sync="current_refer_page"
+              :page-size.sync="refer_page_size"
+              :page-sizes="[5, 10, 20, 40]"
+              :total="refer_list.length"
+              @current-change="change_refer_page"
+            >
+              <!-- 这里的total和上面的都要后端传全部总的 -->
+            </el-pagination>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane label="门户审核">
+          <div class="table">
+            <el-table> </el-table></div
+        ></el-tab-pane>
+        <el-tab-pane label="认领文献">
+          <div class="table">
+            <el-table></el-table></div
+        ></el-tab-pane>
+      </el-tabs>
     </div>
-
- <div class="search_box3" v-if='c'>
-      <div class="search_input">
-        <el-input
-          placeholder="请输入需要检索的用户姓名..."
-          v-model="searchkeywords"
-        >
-      
-          <el-select
-            v-model="select"
-            slot="prepend"
-            placeholder="检索类别"
-            style="width: 120px"
-          >
-            <el-option
-              v-for="item in advance_options"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            ></el-option>
-          </el-select>
-          <el-button
-            slot="append"
-            icon="el-icon-search"
-            @click="search"
-          ></el-button
-          ><el-divider
-            direction="vertical"
-            slot="append"
-            style="padding: 0 15px"
-          ></el-divider
-          ><el-button slot="append" @click="search_in_result"
-            >搜索</el-button
-          ><el-divider
-            direction="vertical"
-            slot="append"
-            style="padding: 0 15px"
-          ></el-divider
-          ></el-input
-        >
-      </div>
-    </div>
-
-<div class ="left-label">  <!-- 左侧的标签 -->
-<el-row class="tac"> 
-  <el-col :span="4">
-    <el-menu
-      default-active="2"
-      class="el-menu-vertical-demo"
-      @open="handleOpen"
-      @close="handleClose">
-      
-      <el-menu-item index="1" @click = "ifxianshi(1)" >
-        <i class="el-icon-menu" ></i>
-        <span slot="title" >用户管理</span>
-      </el-menu-item>
-
-      <el-menu-item index="2"   @click = "ifxianshi(2)">
-        <i class="el-icon-reading"></i>
-        
-        <span slot="title" >用户审核</span>
-      </el-menu-item>
-
-        <el-menu-item index="2"   @click = "ifxianshi(2)">
-        <i class="el-icon-reading"></i>
-        
-        <span slot="title" >文献管理</span>
-      </el-menu-item>
-
-      <el-menu-item index="3" @click = "ifxianshi(3)">
-        <i class="el-icon-document"></i>
-        <span slot="title"  >文献审核</span>
-      </el-menu-item>
-      
-    </el-menu>
-  </el-col>
-  <el-col :span="12">
-  </el-col>
-</el-row>
-</div>
-
-<div class ="search_list1"  v-if="a" >
-    <el-table
-    :data="currentpaper"
-    stripe
-    style="width: 100% "
-    >
-    <el-table-column
-      prop="number"
-      label="序号1"
-      width="350">
-    </el-table-column>
-    <el-table-column
-      prop="yhusername"
-      label="用户名"
-      width="350">
-    </el-table-column>
-    <el-table-column
-      prop="yhname"
-      label="姓名"
-      width="350">
-    </el-table-column>
-  </el-table>
-
-<el-pagination
-  background
-  layout="prev, pager, next"
-  :total="1000">
-</el-pagination>
-
-<div class="block" >
-                <el-pagination
-                  background
-                  layout="prev, pager, next"
-                  :total="papertotal"
-                  pager-count="5"
-     
-                  :current-page="currentpage"
-                  @current-change="changepage"
-                >
-                </el-pagination>
   </div>
-
-</div>
-
-
-<div class ="search_list2" v-if="b" >
-    <el-table
-    :data="currentpaper"
-    stripe
-    style="width: 100% "
-    >
-    <el-table-column
-      prop="number"
-      label="序号2"
-      width="350">
-    </el-table-column>
-    <el-table-column
-      prop="yhusername"
-      label="用户名"
-      width="350">
-    </el-table-column>
-    <el-table-column
-      prop="yhname"
-      label="姓名"
-      width="350">
-    </el-table-column>
-  </el-table>
-
-<el-pagination
-  background
-  layout="prev, pager, next"
-  :total="1000">
-</el-pagination>
-
-<div class="block" >
-                <el-pagination
-                  background
-                  layout="prev, pager, next"
-                  :total="papertotal"
-                  pager-count="5"
-     
-                  :current-page="currentpage"
-                  @current-change="changepage"
-                >
-                </el-pagination>
-  </div>
-
-</div>
-
-<div class ="search_list3" v-if="c">
-    <el-table
-    :data="currentpaper"
-    stripe
-    style="width: 100% "
-    >
-    <el-table-column
-      prop="number"
-      label="序号3"
-      width="350">
-    </el-table-column>
-    <el-table-column
-      prop="yhusername"
-      label="用户名"
-      width="350">
-    </el-table-column>
-    <el-table-column
-      prop="yhname"
-      label="姓名"
-      width="350">
-    </el-table-column>
-  </el-table>
-
-<el-pagination
-  background
-  layout="prev, pager, next"
-  :total="1000">
-</el-pagination>
-
-<div class="block" >
-                <el-pagination
-                  background
-                  layout="prev, pager, next"
-                  :total="papertotal"
-                  pager-count="5"
-     
-                  :current-page="currentpage"
-                  @current-change="changepage"
-                >
-                </el-pagination>
-  </div>
-
-</div>
-
-
-</div>
-
-
 </template>
 
 
 <script>
-  export default {
-     data() {
+export default {
+  data() {
     return {
-
-        tableData: [
+      s_user: "",
+      order: 1,
+      select: "",
+      s_refer: "",
+      current_user_page: 1,
+      current_refer_page: 1,
+      user_page_size: 10,
+      refer_page_size: 10,
+      refer_options: [
+        { value: "选项1", label: "关键词" },
+        { value: "选项2", label: "篇名" },
+        { value: "选项3", label: "作者" },
+        { value: "xul", label: "学科领域" },
+        { value: "选项4", label: "单位" },
+        { value: "选项5", label: "摘要" },
+        { value: "选项6", label: "分类号" },
+        { value: "选项7", label: "DOI" },
+      ],
+      user_list: [
         {
-          number: '01',
-          yhusername: '+86-130 1393 6118',
-          yhname: '爱德华'
-        },
-         {
-          number: '02',
-          yhusername: '+86-130 1393 6118',
-          yhname: '爱德华'
-        }, 
-        {
-          number: '03',
-          yhusername: '+86-130 1393 6118',
-          yhname: '爱德华'
-        }, 
-        {
-          number: '04',
-          yhusername: '+86-130 1393 6118',
-          yhname: '爱德华'
-        },
-        {
-          number: '05',
-          yhusername: '+86-130 1393 6118',
-          yhname: '爱德华'
+          user_name: "mkzi1",
+          user_id: "123456",
+          user_email: "jflsdj@jfdl.com",
+          user_state: false,
         },
         {
-          number: '06',
-          yhusername: '+86-130 1393 6118',
-          yhname: '爱德华'
+          user_name: "mkzi2",
+          user_id: "1234542",
+          user_email: "jflsdj@jfdl.com",
+          user_state: true,
         },
         {
-          number: '07',
-          yhusername: '+86-130 1393 6118',
-          yhname: '爱德华'
+          user_name: "mkzi3",
+          user_id: "123856",
+          user_email: "jflsdj@jfdl.com",
+          user_state: false,
         },
         {
-          number: '08',
-          yhusername: '+86-130 1393 6118',
-          yhname: '爱德华'
+          user_name: "mkzi4",
+          user_id: "125456",
+          user_email: "jflsdj@jfdl.com",
+          user_state: false,
         },
         {
-          number: '09',
-          yhusername: '+86-130 1393 6118',
-          yhname: '爱德华'
+          user_name: "mkzi5",
+          user_id: "1563456",
+          user_email: "jflsdj@jfdl.com",
+          user_state: false,
         },
         {
-          number: '10',
-          yhusername: '+86-130 1393 6118',
-          yhname: '爱德华'
+          user_name: "mkzi6",
+          user_id: "1663456",
+          user_email: "jflsdj@jfdl.com",
+          user_state: false,
         },
+      ],
+      refer_list: [
         {
-          number: '11',
-          yhusername: '+86-130 1393 6118',
-          yhname: '爱德华'
-        },
-        {
-          number: '12',
-          yhusername: '+86-130 1393 6118',
-          yhname: '爱德华'
-        },
-        {
-          number: '13',
-          yhusername: '+86-130 1393 6118',
-          yhname: '爱德华'
-        }],
-
-          papertotal:13,//总共多少条数据
-          currentpage:1,//当前页数
-          //a,b,c是控制右侧菜单栏显示相应的界面
-          a:true,
-          b:false,
-          c:false,
-          currentpaper:[   //需要显示的数据
-            {
-             number: '',
-             yhusername: '',
-             yhname: ''
-            }
+          pid: 123456,
+          title: "bnti1",
+          authors: [
+            { name: "作者1", aid: 45678 },
+            { name: "作者2", aid: 454523 },
+            { name: "作者3", aid: 784554 },
           ],
-   
+          keywords: ["keyword1", "keyword2", "keyword3", "keyword4"],
+          abstract:
+            "jfjasdklfjsdnvklsjgiofhgsijgiernbkjgiojjkmksldfjskldjgioujsljg",
+        },
+        {
+          pid: 1231516,
+          title: "bnti2",
+          authors: [
+            { name: "作者1", aid: 45678 },
+            { name: "作者2", aid: 454523 },
+            { name: "作者3", aid: 784554 },
+          ],
+          keywords: ["keyword1", "keyword2", "keyword3", "keyword4"],
+          abstract:
+            "jfjasdklfjsdnvklsjgiofhgsijgiernbkjgiojjkmksldfjskldjgioujsljg",
+        },
+        {
+          pid: 1234556,
+          title: "bnti3",
+          authors: [
+            { name: "作者1", aid: 45678 },
+            { name: "作者2", aid: 454523 },
+            { name: "作者3", aid: 784554 },
+          ],
+          keywords: ["keyword1", "keyword2", "keyword3", "keyword4"],
+          abstract:
+            "jfjasdklfjsdnvklsjgiofhgsijgiernbkjgiojjkmksldfjskldjgioujsljg",
+        },
+      ],
+      check_list: [{}],
     };
-     },
-
-    methods: {
-
-      changepage(val){
-      this.currentpage=val;
-      this.change_current_paper(this.currentpage);
+  },
+  methods: {
+    out() {
+      alert("out");
     },
-
-    change_current_paper(val){//在某一页时，currentpaper里的内容换到当前页对应的
-  
-      this.currentpaper=[];
-      if(val==1){
-        if(this.papertotal<=10){
-          for(var i=0;i<this.papertotal;i++){
-            var a={
-             number: '',
-             yhusername: '',
-             yhname: ''
-          };
-            a.number=this.tableData[i].number;
-            a.yhusername=this.tableData[i].yhusername;
-            a.yhname=this.tableData[i].yhname;
-            this.currentpaper.push(a)
-          }
-        }else{
-          
-          for(var i=0;i<10;i++){
-            var a={
-             number: '',
-             yhusername: '',
-             yhname: ''
-          };
-             a.number=this.tableData[i].number;
-            a.yhusername=this.tableData[i].yhusername;
-            a.yhname=this.tableData[i].yhname;
-            this.currentpaper.push(a)
-           
-          }
-        }
-      }else{
-        var paperremain;
-        paperremain=this.papertotal-10*(val-1);
-        if(this.paperremain<=10){  
-          var j=10*(val-1);
-          for(var i=j;i<(j+paperremain);i++){
-            var a={
-             number: '',
-             yhusername: '',
-             yhname: ''
-          };
-             a.number=this.tableData[i].number;
-            a.yhusername=this.tableData[i].yhusername;
-            a.yhname=this.tableData[i].yhname;
-            this.currentpaper.push(a)
-            
-          }
-        }else{
-          var j=10*(val-1);
-          for(var i=j;i<j+10;i++){
-             var a={
-             number: '',
-             yhusername: '',
-             yhname: ''
-          };
-             a.number=this.tableData[i].number;
-            a.yhusername=this.tableData[i].yhusername;
-            a.yhname=this.tableData[i].yhname;
-            this.currentpaper.push(a)
-
-          }
-        }
-      }
+    search_user() {},
+    search_refer() {},
+    ban_user(aid) {
+      alert(aid);
     },
-    ifxianshi(val)
-    {
-      if(val==1)
-      {
-        this.a=true;
-        this.b=false;
-        this.c=false;
-      }
-       else if(val==2)
-      {
-        this.a=false;
-        this.b=true;
-        this.c=false;
-      }
-       else if(val==3)
-      {
-        this.a=false;
-        this.b=false;
-        this.c=true;
-      }
-    }
-
-    }
-  }
+    unban_user(aid) {
+      alert(aid);
+    },
+    delete_refer(pid) {
+      alert(pid);
+    },
+    watch_user(aid) {
+      alert(aid);
+    },
+    watch_refer(pid) {
+      const { href } = this.$router.resolve("/Information/" + pid);
+      window.open(href, "_blank");
+    },
+    change_user_page(page) {},
+    change_refer_page(page) {},
+    set_order(type) {
+      //排序
+      // console.log(type);
+      if (this.order === type) {
+        this.order = type + 3;
+      } else this.order = type;
+      //>>>>>>>>>>>>>>>
+      //需要重新获取
+    },
+  },
+  computed: {
+    show_user_list() {
+      return this.user_list.slice(
+        this.user_page_size * (this.current_user_page - 1),
+        this.user_page_size * this.current_user_page
+      );
+    },
+    show_refer_list() {
+      return this.refer_list.slice(
+        this.refer_page_size * (this.current_refer_page - 1),
+        this.refer_page_size * this.current_refer_page
+      );
+    },
+  },
+};
 </script>
 
-<style scoped>
-
-.search_box1{
-  height: 100px;
-  width: 60%;
-  margin: 0px auto;
-  padding-top: 80px;
+ <style lang="less" scoped>
+.whole {
+  min-width: 1200px;
 }
-
-.search_list1{
-  height: 100px;
-  width: 80%;
-  margin: 0px auto;
-  margin-top: -70px;
-  margin-right:10px;
-  padding-top: 0px;
-}
-
-.search_box2{
-  height: 100px;
-  width: 60%;
-  margin: 0px auto;
-  padding-top: 80px;
-}
-
-.search_list2{
-  height: 100px;
-  width: 80%;
-  margin: 0px auto;
-  margin-top: -70px;
-  margin-right:10px;
-  padding-top: 0px;
-}
-
-.search_box3{
-  height: 100px;
-  width: 60%;
-  margin: 0px auto;
-  padding-top: 80px;
-}
-
-.search_list3{
-  height: 100px;
-  width: 80%;
-  margin: 0px auto;
-  margin-top: -70px;
-  margin-right:10px;
-  padding-top: 0px;
-}
-
-.left-label{
-  height: 60px;
+.header {
   width: 100%;
-  padding-top: 50px;
+  background-color: rgba(247, 247, 247, 0.8);
+  height: 60px;
+  line-height: 60px;
 }
-
-.block{
-  margin: 0px auto;
-  margin-right:30px;
+.main {
+  height: 650px;
+  // background-color: #eeeeee;
+}
+/deep/.el-tabs {
+  height: 100%;
+}
+/deep/.el-tabs__item {
+  width: 170px;
+  text-align: center !important;
+  font-size: 20px;
+  height: 60px;
+  line-height: 60px;
+}
+.title {
+  display: inline-block;
+  font-size: 27px;
+  font-weight: 600;
+  height: 60px;
+  line-height: 60px;
+  font-family: "Microsoft YaHei";
+  color: #215db1;
+  user-select: none;
+  margin-left: 30px;
+  overflow: auto;
+}
+.btn {
+  display: inline-block;
+  position: absolute;
+  right: 0;
+  height: 60px;
+  line-height: 60px;
+  font-weight: 600;
+  user-select: none;
+  cursor: pointer;
+  padding: 0 20px;
+  color: #215db1;
+}
+.btn:hover {
+  color: #ff6c00;
+  background-color: rgba(230, 230, 230, 0.6);
+}
+.search_input {
+  width: 60%;
+  margin: 25px auto;
+}
+.search_btn {
+  width: 80px;
+}
+.table {
+  margin: 0 auto;
+  min-height: 500px;
+  width: 80%;
+}
+.search_set {
+  width: 80%;
+  font-size: 17px;
+  margin: 15px auto;
+  padding-bottom: 5px;
+  text-align: right;
+  border-bottom: 1px dashed #ccc;
+}
+.order {
+  display: inline;
+  margin: 0 5px;
+  user-select: none;
+}
+.visible {
+  visibility: hidden;
+}
+.show {
+  visibility: unset;
+}
+.order_choose {
+  color: #0f5de5;
+}
+.order:hover {
+  color: #0f5de5;
+  cursor: pointer;
+}
+/deep/.el-form-item__label {
+  width: 90px;
+  color: #99a9bf;
+}
+/deep/ .el-form-item__content {
+  width: 800px;
+}
+/deep/.el-tab-pane {
+  max-height: 650px;
+  overflow: auto;
 }
 </style>
