@@ -211,8 +211,55 @@
         ></el-tab-pane>
         <el-tab-pane label="认领文献">
           <div class="table">
-            <el-table></el-table></div
-        ></el-tab-pane>
+            <el-table :data="show_claim_list">
+              <el-table-column prop="title" label="认领文献">
+                <template slot-scope="scope">
+                  <span
+                    class="refer_title"
+                    @click="watch_refer(scope.row.pid)"
+                    >{{ scope.row.title }}</span
+                  >
+                </template>
+              </el-table-column>
+              <el-table-column prop="user_name" label="认领用户"
+                ><template slot-scope="scope">
+                  <span
+                    class="user_name"
+                    @click="watch_user(scope.row.user_id)"
+                    >{{ scope.row.user_name }}</span
+                  >
+                </template>
+              </el-table-column>
+              <el-table-column label="操作">
+                <template slot-scope="scope">
+                  <el-button
+                    type="success"
+                    @click="check_claim(scope.row.claim_id, true)"
+                    >通过</el-button
+                  >
+                  <el-button
+                    type="warning"
+                    @click="check_claim(scope.row.claim_id, false)"
+                    >不通过</el-button
+                  >
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+          <div style="text-align: center; padding: 13px 0">
+            <el-pagination
+              background
+              layout="prev, pager, next,sizes"
+              :current-page.sync="current_claim_page"
+              :page-size.sync="claim_page_size"
+              :page-sizes="[5, 10, 20, 40]"
+              :total="claim_list.length"
+              @current-change="change_claim_page"
+            >
+              <!-- 这里的total和上面的都要后端传全部总的 -->
+            </el-pagination>
+          </div>
+        </el-tab-pane>
       </el-tabs>
     </div>
   </div>
@@ -229,8 +276,10 @@ export default {
       s_refer: "",
       current_user_page: 1,
       current_refer_page: 1,
+      current_claim_page: 1,
       user_page_size: 10,
       refer_page_size: 10,
+      claim_page_size: 10,
       refer_options: [
         { value: "选项1", label: "关键词" },
         { value: "选项2", label: "篇名" },
@@ -318,6 +367,43 @@ export default {
         },
       ],
       check_list: [{}],
+      claim_list: [
+        {
+          claim_id: 1,
+          pid: 123454,
+          title: "bnkslfjsl",
+          user_id: 454654,
+          user_name: "sjflsjdf",
+        },
+        {
+          claim_id: 2,
+          pid: 124254,
+          title: "bnkslfjsl",
+          user_id: 446654,
+          user_name: "sjflsjdf",
+        },
+        {
+          claim_id: 3,
+          pid: 17854,
+          title: "bnkslfjsl",
+          user_id: 4547654,
+          user_name: "sjflsjdf",
+        },
+        {
+          claim_id: 4,
+          pid: 127854,
+          title: "bnkslfjsl",
+          user_id: 46654,
+          user_name: "sjflsjdf",
+        },
+        {
+          claim_id: 5,
+          pid: 1278454,
+          title: "bnkslfjsl",
+          user_id: 4598644,
+          user_name: "sjflsjdf",
+        },
+      ],
     };
   },
   methods: {
@@ -342,8 +428,12 @@ export default {
       const { href } = this.$router.resolve("/Information/" + pid);
       window.open(href, "_blank");
     },
+    check_claim(claim_id, isPass) {
+      alert(claim_id + " " + isPass);
+    },
     change_user_page(page) {},
     change_refer_page(page) {},
+    change_claim_page(page) {},
     set_order(type) {
       //排序
       // console.log(type);
@@ -365,6 +455,12 @@ export default {
       return this.refer_list.slice(
         this.refer_page_size * (this.current_refer_page - 1),
         this.refer_page_size * this.current_refer_page
+      );
+    },
+    show_claim_list() {
+      return this.claim_list.slice(
+        this.claim_page_size * (this.current_claim_page - 1),
+        this.claim_page_size * this.current_claim_page
       );
     },
   },
@@ -471,5 +567,19 @@ export default {
 /deep/.el-tab-pane {
   max-height: 650px;
   overflow: auto;
+}
+.refer_title {
+  user-select: none;
+  cursor: pointer;
+}
+.refer_title:hover {
+  color: #0f5de5;
+}
+.user_name {
+  user-select: none;
+  cursor: pointer;
+}
+.user_name:hover {
+  color: #0f5de5;
 }
 </style>
