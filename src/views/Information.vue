@@ -1,9 +1,12 @@
 <template>
   <div class="whole">
-    <div class="title">{{ information.title }}</div>
+    <div class="title">
+      {{ information.title
+      }}<span class="claim" @click="claim_refer">[认领该文献]</span>
+    </div>
     <div class="btn_group">
       <div class="button" @click="read">
-        <i class="el-icon-reading"></i>在线阅读
+        <i class="el-icon-reading"></i>查看原文
       </div>
       <div class="button"><i class="el-icon-folder-add"></i>加入收藏</div>
       <!-- <div class="button"><i class="el-icon-download"></i>下载</div> -->
@@ -81,12 +84,21 @@ export default {
     return {
       id: "", //论文id
       information: "",
+      claim: {
+        real_name: "",
+        user_identity: "",
+        user_unit: "",
+        user_introduction: "",
+      },
     };
   },
   methods: {
     read() {
       const { href } = this.$router.resolve("/Passage/" + this.id);
       window.open(href, "_blank");
+    },
+    claim_refer() {
+      alert();
     },
   },
   mounted() {
@@ -219,5 +231,15 @@ export default {
   font-weight: 600;
   display: inline-block;
   width: 120px;
+}
+.claim {
+  font-weight: normal;
+  font-size: 10px;
+  padding: 0 5px;
+  user-select: none;
+  cursor: pointer;
+}
+.claim:hover {
+  color: #0f5de5;
 }
 </style>

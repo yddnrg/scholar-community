@@ -206,7 +206,45 @@
           </div>
         </el-tab-pane>
         <el-tab-pane label="门户审核">
-          <div class="box"></div>
+          <div class="box">
+            <div class="h3">申请人</div>
+            <div class="item">
+              用户名:
+              <span class="user_name" @click="watch_user(portal.user_id)">{{
+                portal.user_name
+              }}</span>
+            </div>
+            <div class="item">用户姓名: {{ portal.real_name }}</div>
+            <div class="item">
+              用户ID: <span>{{ portal.user_id }}</span>
+            </div>
+            <div class="item">用户身份: {{ portal.user_identity }}</div>
+            <div class="item">用户单位: {{ portal.user_unit }}</div>
+            <div class="item">个人简介: {{ portal.user_introduction }}</div>
+            <div class="footer_btn">
+              <el-button
+                style="width: 110px; margin: 0 30px"
+                type="success"
+                :disabled="!btn_portal_pass"
+                @click="check_portal(true)"
+                >通过</el-button
+              ><el-button
+                style="width: 110px; margin: 0 30px"
+                type="warning"
+                :disabled="!btn_portal_reject"
+                @click="check_portal(false)"
+                >拒绝</el-button
+              >
+              <!-- <el-button
+                style="width: 110px; margin: 0 30px"
+                type="primary"
+                :disabled="!btn_portal_next"
+                :loading="portal_loading"
+                @click="next_portal"
+                >下一个</el-button
+              > -->
+            </div>
+          </div>
         </el-tab-pane>
         <el-tab-pane label="认领文献">
           <div class="box">
@@ -219,6 +257,7 @@
                 >{{ claim_refer.user_name }}</span
               >
             </div>
+            <div class="item">用户姓名: {{ claim_refer.real_name }}</div>
             <div class="item">
               用户ID: <span>{{ claim_refer.user_id }}</span>
             </div>
@@ -260,24 +299,24 @@
               <el-button
                 style="width: 110px; margin: 0 30px"
                 type="success"
-                :disabled="!btn_pass"
+                :disabled="!btn_claim_pass"
                 @click="check_claim(true)"
                 >通过</el-button
               ><el-button
                 style="width: 110px; margin: 0 30px"
                 type="warning"
-                :disabled="!btn_reject"
+                :disabled="!btn_claim_reject"
                 @click="check_claim(false)"
                 >拒绝</el-button
               >
-              <el-button
+              <!-- <el-button
                 style="width: 110px; margin: 0 30px"
                 type="primary"
-                :disabled="!btn_next"
-                :loading="loading"
+                :disabled="!btn_claim_next"
+                :loading="claim_loading"
                 @click="next_claim"
                 >下一个</el-button
-              >
+              > -->
             </div>
           </div>
           <!-- <div class="table">
@@ -435,9 +474,17 @@ export default {
             "jfjasdklfjsdnvklsjgiofhgsijgiernbkjgiojjkmksldfjskldjgioujsljg",
         },
       ],
-      check_portal: {},
+      portal: {
+        user_name: "sjflsd",
+        real_name: "xbmk",
+        user_id: "478454",
+        user_identity: "大学生",
+        user_unit: "xx大学",
+        user_introduction: "单方龙卷风岭东街飞来寺啃囧等",
+      },
       claim_refer: {
         user_name: "认领人",
+        real_name: "姓名",
         user_id: 45465,
         refer_id: 456423,
         refer_title: "论文标题jfkd",
@@ -450,10 +497,14 @@ export default {
           { name: "作者75", aid: 7755495 },
         ],
       },
-      loading: false,
-      btn_reject: true,
-      btn_pass: true,
-      btn_next: false,
+      claim_loading: false,
+      btn_claim_reject: true,
+      btn_claim_pass: true,
+      btn_claim_next: false,
+      portal_loading: false,
+      btn_portal_reject: true,
+      btn_portal_pass: true,
+      btn_portal_next: false,
     };
   },
   methods: {
@@ -478,19 +529,37 @@ export default {
       const { href } = this.$router.resolve("/Information/" + pid);
       window.open(href, "_blank");
     },
+    check_portal(isPass) {
+      alert(isPass);
+      this.btn_portal_reject = false;
+      this.btn_portal_pass = false;
+      this.btn_portal_next = true;
+
+      this.next_portal();
+    },
     check_claim(isPass) {
       alert(isPass);
-      this.btn_reject = false;
-      this.btn_pass = false;
-      this.btn_next = true;
+      this.btn_claim_reject = false;
+      this.btn_claim_pass = false;
+      this.btn_claim_next = true;
+
+      this.next_claim();
+    },
+    next_portal() {
+      this.claim_loading = true;
+
+      this.btn_portal_reject = true;
+      this.btn_portal_pass = true;
+      this.btn_portal_next = false;
+      this.portal_loading = false;
     },
     next_claim() {
-      this.loading = true;
+      this.claim_loading = true;
 
-      this.btn_reject = true;
-      this.btn_pass = true;
-      this.btn_next = false;
-      this.loading = false;
+      this.btn_claim_reject = true;
+      this.btn_claim_pass = true;
+      this.btn_claim_next = false;
+      this.claim_loading = false;
     },
     change_user_page(page) {},
     change_refer_page(page) {},
