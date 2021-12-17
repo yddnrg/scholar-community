@@ -98,10 +98,10 @@ export default {
   cursor: pointer;
 }
 .menu {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
   color: #417dc9;
-  padding: 0 12px;
+  padding: 0 16px;
   display: inline-block;
   height: 100%;
   user-select: none;

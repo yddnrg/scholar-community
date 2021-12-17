@@ -75,6 +75,42 @@
         >
       </el-tabs>
     </div>
+    <el-dialog
+      title="请输入您的信息"
+      :visible.sync="dialog"
+      width="50%"
+      :before-close="dialogClose"
+    >
+      <div>
+        <el-form ref="applyForm" :model="claim" label-width="80px">
+          <el-form-item label="您的姓名">
+            <el-input v-model="claim.real_name"></el-input>
+          </el-form-item>
+          <el-form-item label="您的身份">
+            <el-radio-group v-model="claim.user_identity">
+              <el-radio label="高校学生"></el-radio>
+              <el-radio label="高校教师"></el-radio>
+              <el-radio label="研究所科研人员"></el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="您的单位">
+            <el-input v-model="claim.user_unit"></el-input>
+          </el-form-item>
+          <el-form-item label="个人简介">
+            <el-input
+              type="textarea"
+              v-model="claim.user_introduction"
+              placeholder="请输入内容"
+              :autosize="{ minRows: 5, maxRows: 10 }"
+            ></el-input>
+          </el-form-item>
+        </el-form>
+      </div>
+      <div slot="footer" class="dialog-footer" style="text-align: center">
+        <el-button type="info" @click="dialog = false">取 消</el-button>
+        <el-button type="success" @click="submit_claim">提 交</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -84,6 +120,7 @@ export default {
     return {
       id: "", //论文id
       information: "",
+      dialog: false,
       claim: {
         real_name: "",
         user_identity: "",
@@ -98,7 +135,11 @@ export default {
       window.open(href, "_blank");
     },
     claim_refer() {
-      alert();
+      this.dialog = true;
+    },
+    submit_claim() {
+      this.dialog = false;
+      alert("1");
     },
   },
   mounted() {

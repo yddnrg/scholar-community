@@ -1,7 +1,7 @@
 <template>
   <div>
     <!--<div><el-button @click="search">搜索</el-button></div>-->
-    <el-menu
+    <!-- <el-menu
       :default-active="activeIndex"
       class="el-menu-demo"
       mode="horizontal"
@@ -10,7 +10,7 @@
       <el-menu-item index="1" @click="turnportal">个人中心</el-menu-item>
       <el-menu-item index="2" @click="turnhistory">浏览记录</el-menu-item>
       <el-menu-item index="3">我的收藏</el-menu-item>
-    </el-menu>
+    </el-menu> -->
     <div class="search_box">
       <div class="search_input">
         <el-input
@@ -35,13 +35,6 @@
             icon="el-icon-search"
             @click="search"
           ></el-button
-          ><el-divider
-            direction="vertical"
-            slot="append"
-            style="padding: 0 15px"
-          ></el-divider
-          ><el-button slot="append" @click="search_in_result"
-            >结果中检索</el-button
           ><el-divider
             direction="vertical"
             slot="append"
@@ -192,62 +185,6 @@ export default {
           label: "DOI",
         },
       ],
-      advance_logic: [
-        //高级检索逻辑
-        { label: "AND", value: "1" },
-        { label: "OR", value: "2" },
-        { label: "NOT", value: "3" },
-      ],
-      pickerOptions: {
-        //高级检索快捷时间
-        shortcuts: [
-          {
-            text: "最近一周",
-            onClick(picker) {
-              const end = new Date();
-              const start = new Date();
-              start.setTime(start.getTime() - 3600 * 1000 * 24 * 7);
-              picker.$emit("pick", [start, end]);
-            },
-          },
-          {
-            text: "最近一个月",
-            onClick(picker) {
-              const end = new Date();
-              const start = new Date();
-              start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
-              picker.$emit("pick", [start, end]);
-            },
-          },
-          {
-            text: "最近三个月",
-            onClick(picker) {
-              const end = new Date();
-              const start = new Date();
-              start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
-              picker.$emit("pick", [start, end]);
-            },
-          },
-          {
-            text: "最近半年",
-            onClick(picker) {
-              const end = new Date();
-              const start = new Date();
-              start.setTime(start.getTime() - 3600 * 1000 * 24 * 180);
-              picker.$emit("pick", [start, end]);
-            },
-          },
-          {
-            text: "最近一年",
-            onClick(picker) {
-              const end = new Date();
-              const start = new Date();
-              start.setTime(start.getTime() - 3600 * 1000 * 24 * 365);
-              picker.$emit("pick", [start, end]);
-            },
-          },
-        ],
-      },
     };
   },
   methods: {
@@ -300,7 +237,7 @@ export default {
 .search_box {
   // background-color: blue;
   height: 60px;
-  width: 80%;
+  width: 60%;
   margin: 0px auto;
   padding-top: 25px;
 }
