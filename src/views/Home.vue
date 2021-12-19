@@ -2,16 +2,16 @@
   <div>
     <div class="header">
       <span class="title" @click="mainpage">学术成果交流平台</span>
-      <span v-if="this.$store.state.isLogin === true" class="button_group"
+      <span v-if="this.$store.state.isLogin === false" class="button_group"
         ><el-button @click="login" class="btn">登录</el-button
         ><el-button @click="login" class="btn">注册</el-button></span
-      ><span v-if="this.$store.state.isLogin === false" class="item">
+      ><span v-if="this.$store.state.isLogin === true" class="item">
         <span @click="mainpage" class="menu">主页</span
         ><span @click="search" class="menu">检索文献</span
         ><span @click="personal" class="menu">个人中心</span
         ><span @click="collect" class="menu">我的收藏</span>
       </span>
-      <span v-if="this.$store.state.isLogin === false" class="usr"
+      <span v-if="this.$store.state.isLogin === true" class="usr"
         ><el-avatar :src="user_avatar" class="ava"></el-avatar
         ><span class="name"
           ><el-dropdown @command="handleCommand">
@@ -48,7 +48,23 @@ export default {
       this.$router.push("/Mainpage");
     },
     logout() {
-      alert("logout");
+      var session_id = window.sessionStorage.getItem("session_id");
+      var user_id = window.sessionStorage.getItem("user_id");
+      this.$http
+        .post("/user/logout", {
+          session_id: session_id,
+          user_id: user_id,
+        })
+        .then((res) => {
+          if (res.data.success === "true") {
+            this.$message.success(res.data.message);
+            this.$store.commit("logout"); //store清除登录状态
+            this.$router.push("/Mainpage");
+          }
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
     },
     collect() {
       alert("collect");

@@ -221,6 +221,10 @@
             <div class="item">用户身份: {{ portal.user_identity }}</div>
             <div class="item">用户单位: {{ portal.user_unit }}</div>
             <div class="item">个人简介: {{ portal.user_introduction }}</div>
+            <div class="h3">证明材料</div>
+            <div class="item">
+              <el-image :src="portal.image"></el-image>
+            </div>
             <div class="footer_btn">
               <el-button
                 style="width: 110px; margin: 0 30px"
@@ -319,54 +323,6 @@
               > -->
             </div>
           </div>
-          <!-- <div class="table">
-            <el-table :data="show_claim_list">
-              <el-table-column prop="title" label="认领文献">
-                <template slot-scope="scope">
-                  <span
-                    class="refer_title"
-                    @click="watch_refer(scope.row.pid)"
-                    >{{ scope.row.title }}</span
-                  >
-                </template>
-              </el-table-column>
-              <el-table-column prop="user_name" label="认领用户"
-                ><template slot-scope="scope">
-                  <span
-                    class="user_name"
-                    @click="watch_user(scope.row.user_id)"
-                    >{{ scope.row.user_name }}</span
-                  >
-                </template>
-              </el-table-column>
-              <el-table-column label="操作">
-                <template slot-scope="scope">
-                  <el-button
-                    type="success"
-                    @click="check_claim(scope.row.claim_id, true)"
-                    >通过</el-button
-                  >
-                  <el-button
-                    type="warning"
-                    @click="check_claim(scope.row.claim_id, false)"
-                    >不通过</el-button
-                  >
-                </template>
-              </el-table-column>
-            </el-table>
-          </div>
-          <div style="text-align: center; padding: 13px 0">
-            <el-pagination
-              background
-              layout="prev, pager, next,sizes"
-              :current-page.sync="current_claim_page"
-              :page-size.sync="claim_page_size"
-              :page-sizes="[5, 10, 20, 40]"
-              :total="claim_list.length"
-              @current-change="change_claim_page"
-            >
-            </el-pagination>
-          </div> -->
         </el-tab-pane>
       </el-tabs>
     </div>
@@ -378,6 +334,7 @@
 export default {
   data() {
     return {
+      session_id: "",
       s_user: "",
       order: 1,
       select: "",
@@ -475,12 +432,15 @@ export default {
         },
       ],
       portal: {
+        apply_id: "",
         user_name: "sjflsd",
         real_name: "xbmk",
         user_id: "478454",
         user_identity: "大学生",
         user_unit: "xx大学",
         user_introduction: "单方龙卷风岭东街飞来寺啃囧等",
+        image:
+          "https://fuss10.elemecdn.com/8/27/f01c15bb73e1ef3793e64e6b7bbccjpeg.jpeg", //证明图片
       },
       claim_refer: {
         user_name: "认领人",
@@ -507,9 +467,22 @@ export default {
       btn_portal_next: false,
     };
   },
+  mounted() {
+    var session = window.sessionStorage.getItem("session_id");
+    this.session_id = session;
+    if (this.$store.state.isAdminLogin === false) {
+      this.$message.error("无访问权限!");
+      this.$router.push("/Mainpage");
+    } else {
+      this.next_portal();
+      this.next_claim();
+    }
+  },
   methods: {
     out() {
-      alert("out");
+      this.$store.commit("logout");
+      this.$message.info("管理员退出!");
+      this.$router.push("/Mainpage");
     },
     search_user() {},
     search_refer() {},
@@ -530,28 +503,86 @@ export default {
       window.open(href, "_blank");
     },
     check_portal(isPass) {
-      alert(isPass);
+      //审核申请门户
       this.btn_portal_reject = false;
       this.btn_portal_pass = false;
       this.btn_portal_next = true;
-
-      this.next_portal();
+      if (isPass) {
+        //通过
+        this.$http
+          .post("/addResearchPortal", {
+            user_id: this.portal.user_id,
+            apply_id: this.portal.apply_id,
+            research_org: this.portal.user_unit,
+            avatar: this.portal.image,
+            research_name: this.portal.real_name,
+            research_position: this.portal.user_identity,
+            description: this.portal.user_introduction,
+            session_id: this.session_id,
+          })
+          .then((res) => {
+            if (res.data.success === "true") {
+              this.$message.success("提交成功!");
+              this.next_portal();
+            } else {
+              this.$message.error(res.data.message);
+            }
+          });
+      } else {
+        //拒绝
+        this.$http
+          .post("/refuseApplication", {
+            apply_id: this.portal.apply_id,
+            user_id: this.portal.user_id,
+            session_id: this.session_id,
+          })
+          .then((res) => {
+            if (res.data.success === "true") {
+              this.$message.success("提交成功!");
+              this.next_portal();
+            } else {
+              this.$message.error(res.data.message);
+            }
+          });
+      }
     },
     check_claim(isPass) {
-      alert(isPass);
+      //审核认领文献
       this.btn_claim_reject = false;
       this.btn_claim_pass = false;
       this.btn_claim_next = true;
+      if (isPass) {
+      }
 
       this.next_claim();
     },
     next_portal() {
+      //请求下一个门户申请
       this.claim_loading = true;
-
-      this.btn_portal_reject = true;
-      this.btn_portal_pass = true;
-      this.btn_portal_next = false;
-      this.portal_loading = false;
+      var session_id = window.sessionStorage.getItem("session_id");
+      this.$http
+        .post("/getApplyResearchPortal", { session_id: session_id })
+        .then((res) => {
+          if (res.data.success === "true") {
+            this.portal.user_id = res.data.user_id;
+            this.portal.apply_id = res.data.apply_id;
+            this.portal.user_unit = res.data.research_org;
+            this.portal.user_identity = res.data.research_position;
+            this.portal.user_introduction = res.data.description;
+            this.portal.real_name = res.data.research_name;
+            this.portal.image = res.data.avatar;
+            this.$message.success(res.data.message);
+          } else {
+            this.$message(res.data.message);
+          }
+          this.btn_portal_reject = true;
+          this.btn_portal_pass = true;
+          this.btn_portal_next = false;
+          this.portal_loading = false;
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
     },
     next_claim() {
       this.claim_loading = true;

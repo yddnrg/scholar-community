@@ -224,12 +224,16 @@
 export default {
   data() {
     return {
+      last_search: {}, //上一次普通检索记录
+      last_advanceSearch: {}, //上一次高级检索记录
+      //普通检索
       searchkeywords: "", //检索关键字
       select: "", //检索类别
       order: 1, //排序选项
       is_advance: false,
       current_page: 1, //当前页数
       page_size: 10, //一页条数
+      //高级检索
       advance_search_1: "", //检索关键字
       advance_search_2: "",
       advance_search_3: "",
@@ -419,6 +423,18 @@ export default {
         },
       ],
     };
+  },
+  mounted() {
+    var keyword = this.$store.state.search.keyword;
+    var advance = this.$store.state.search.isAdvance;
+    var option = this.$store.state.search.option;
+    if (advance) {
+      this.is_advance = true;
+    } else {
+      this.searchkeywords = keyword;
+      this.select = option;
+      this.search();
+    }
   },
   methods: {
     search() {}, //搜索

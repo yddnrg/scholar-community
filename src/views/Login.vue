@@ -214,14 +214,7 @@ export default {
             user_password: this.loginForm.password,
           })
           .then((res) => {
-            //   window.sessionStorage.setItem("username", this.loginForm.username);
-            //   window.sessionStorage.setItem("uid", res.data.uid);
-            //   this.$message.success("登录成功!");
-            //   this.$store.commit("login");
-            //   if (this.beforeUrl.search("/exam/") !== -1) {
-            //     this.$router.push(this.beforeUrl);
-            //   } else this.$router.push("mainpage");
-            if (res.data.success === true) {
+            if (res.data.success === "true") {
               window.sessionStorage.setItem(
                 "user_name",
                 res.data.user_nick_name
@@ -230,9 +223,20 @@ export default {
               window.sessionStorage.setItem(
                 "user_avatar",
                 res.data.user_avatar
-              ); //>>>>>>>>>>TODO:头像
-              this.$message.success("登录成功!");
-              this.$store.commit("login");
+              ); //储存头像
+              window.sessionStorage.setItem("session_id", res.data.session_id); //储存session_id
+              window.sessionStorage.setItem(
+                "portal_id",
+                res.data.research_portal_id
+              ); //门户id
+              this.$message.success(res.data.message);
+              if (res.data.user_id[0] === "-") {
+                this.$stroe.commit("adminLogin");
+                this.$router.push("/Manage");
+              } else {
+                this.$store.commit("login");
+                this.$roter.push("/Mainpage");
+              }
             } else {
               this.$message.error(res.data.message);
             }
@@ -243,50 +247,51 @@ export default {
       });
     },
     register() {
-      var uname = this.registerForm.username;
-      var email = this.registerForm.email;
-      var password = hex_md5(this.registerForm.password + "lzy");
+      // var uname = this.registerForm.username;
+      // var email = this.registerForm.email;
+      // var password = hex_md5(this.registerForm.password + "lzy");
       this.$refs.registerForm.validate(async (valid) => {
         if (!valid) return;
         this.$http
-          .post
-          // "/register", {
-          //   username: uname,
-          //   email: email,
-          //   password: password,
-          // }
-          ()
+          .post("/user/register", {
+            user_mail: this.registerForm.email,
+            verify_code: this.registerForm.code,
+            user_nick_name: this.registerForm.username,
+            user_password: this.registerForm.password,
+          })
           .then((res) => {
-            // if (res.status == 200) {
-            //   this.$message.success("注册成功!");
-            //   (this.registerForm.name = {
-            //     username: "",
-            //     password: "",
-            //     email: "",
-            //     password2: "",
-            //   }),
-            //     (this.isRolling = !this.isRolling);
-            // }
+            if (res.data.success === "true")
+              this.$message.success(res.data.message);
+            else this.$message.error(res.data.message);
           })
           .catch((err) => {
-            // if (err.response.status === 403) {
-            //   this.$message.error("用户名或邮箱已被注册!");
-            // } else if (err.response.status == 500) {
-            //   this.$message.error("服务器错误,请稍后再试!");
-            // } else {
-            //   this.$message.error("未知错误,请稍后再试!");
-            // }
+            this.$message.error("网络错误,请稍后再试!");
           });
       });
     },
     getCode() {
       //获取验证码
+      if (this.registerForm.email === "") {
+        this.$message.info("请先输入邮箱!");
+        return;
+      }
       var timestamp = Date.parse(new Date());
       var wait = timestamp - this.press_time;
       if (wait > 30000) {
-        this.press_time = timestamp;
         //>>>>>>获取验证码
-        this.$message("验证码已发送");
+        this.$http
+          .post("/user/sendSMS", { user_mail: this.registerForm.email })
+          .then((res) => {
+            if (res.data.success === "true") {
+              this.$message.success(res.data.message);
+              this.press_time = timestamp;
+            } else {
+              this.$message.error(res.data.message);
+            }
+          })
+          .catch((err) => {
+            this.$message.error("网络错误,请稍后再试!");
+          });
       } else {
         this.$message("请在" + (30000 - wait) / 1000 + "秒后再试!");
       }

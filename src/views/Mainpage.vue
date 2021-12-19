@@ -33,14 +33,14 @@
           <el-button
             slot="append"
             icon="el-icon-search"
-            @click="search"
+            @click="search(false)"
           ></el-button
           ><el-divider
             direction="vertical"
             slot="append"
             style="padding: 0 15px"
           ></el-divider
-          ><el-button slot="append" @click="advance"
+          ><el-button slot="append" @click="search(true)"
             >高级检索</el-button
           ></el-input
         >
@@ -95,19 +95,6 @@ export default {
     return {
       searchkeywords: "", //检索关键字
       select: "", //检索类别
-      order: 1, //排序选项
-      is_advance: false,
-      current_page: 1, //当前页数
-      page_size: 10, //一页条数
-      advance_search_1: "", //检索关键字
-      advance_search_2: "",
-      advance_search_3: "",
-      advance_search_select1: "", //检索类别
-      advance_search_select2: "",
-      advance_search_select3: "",
-      advance_logic_1: "", //逻辑链接
-      advance_logic_2: "",
-      date_range: "", //检索的时间范围
       currenttitle: [
         {
           title: "",
@@ -188,7 +175,12 @@ export default {
     };
   },
   methods: {
-    search() {
+    search(isAdvance) {
+      this.$store.commit("search", {
+        keyword: this.searchkeywords,
+        option: this.select,
+        isAdvance: isAdvance,
+      });
       this.$router.push("/Search");
     },
     turnportal() {

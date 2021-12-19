@@ -27,7 +27,7 @@ const routes = [
       { path: "/Search", component: Search },
       { path: "/Information/:id", component: Information },
       { path: "/Passage/:id", component: Passage },
-      { path: "/Portal", component: Portal }
+      { path: "/Portal", component: Portal },
     ]
   },
   { path: "/Login", component: Login },
