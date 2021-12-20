@@ -166,13 +166,36 @@
 <script>
 export default {
   created(){
-    //1.先把浏览器里存的信息填进数据
-    this.userid=sessionStorage.getItem("userid");
-    this.portalid=sessionStorage.getItem("portalid");
-    //2.根据userid和portalid是否匹配决定页面样式
-    //3.根据portalid确定ifget
-    //4.根据portalid，要来对应的portalname、imgurl、introduction、paperForm和papertotal
-    //5.初始化页面
+    //先把浏览器里存的信息填进数据
+    this.userid=sessionStorage.getItem("user_id");
+    this.portalid=sessionStorage.getItem("portal_id");
+    //根据门户id获取信息
+    this.$http
+        .post("/researchportal/getbyid", {
+          research_portal_id:this.portalid,
+        })
+        .then((res) => {
+          if (res.data.success === "true") {
+            this.$message.success(res.data.message);
+            //根据portalid，要来对应的portalname、imgurl、introduction和papertotal
+            this.portalname=res.data.research_name;
+            this.introduction=res.data.description;
+            this.papertotal=res.data.paper_number;
+          }
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
+
+    //根据portalid要paperForm
+    //根据浏览器存的，判断是否本人
+    var a=sessionStorage.getItem("ifmyself");
+    if(a=="1"){
+      this.ifmyself=true;
+    }else{
+      this.ifmyself=false;
+    }
+    //初始化论文列表
     this.change_current_paper(1);
   },
   data(){
@@ -469,8 +492,16 @@ methods: {
       //this.$router.push('/Paper');
     },
     deletepaper(row){
+      this.$alert('您正在删除文章', 'warning', {
+          confirmButtonText: '确定',
+          callback: action => {
+            this.$message({
+              type: 'info',
+              message: `action: ${ action }`
+            });
+          }
+      });
       var pid=row.paperid;
-      console.log(pid);
       var i=0,j=0;
       for(i=0;i<this.paperForm.length;i++){
         if(this.paperForm[i].paperid==pid){
