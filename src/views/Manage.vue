@@ -21,7 +21,7 @@
             ></el-input>
           </div>
           <div class="table">
-            <el-table :data="show_user_list">
+            <el-table :data="user_list">
               <el-table-column prop="user_id" label="用户ID"></el-table-column>
               <el-table-column
                 prop="user_name"
@@ -73,8 +73,9 @@
               :current-page.sync="current_user_page"
               :page-size.sync="user_page_size"
               :page-sizes="[5, 10, 20, 40]"
-              :total="user_list.length"
+              :total="user_num"
               @current-change="change_user_page"
+              @size-change="change_user_page"
             >
             </el-pagination>
           </div>
@@ -86,10 +87,10 @@
                 v-model="select"
                 slot="prepend"
                 placeholder="检索类别"
-                style="width: 120px"
+                style="width: 100px"
                 ><el-option
-                  v-for="item in refer_options"
-                  :key="item.value"
+                  v-for="(item, index) in refer_options"
+                  :key="index"
                   :label="item.label"
                   :value="item.value"
                 ></el-option
@@ -115,7 +116,7 @@
                 ></i
               ></span>
             </div>
-            <div
+            <!-- <div
               @click="set_order(2)"
               class="order"
               :class="order == 2 || order == 5 ? 'order_choose' : 'order'"
@@ -125,7 +126,7 @@
                   :class="order == 5 ? 'el-icon-sort-up' : 'el-icon-sort-down'"
                 ></i
               ></span>
-            </div>
+            </div> -->
             <div
               @click="set_order(3)"
               class="order"
@@ -140,69 +141,70 @@
             </div>
           </div>
           <div class="table" style="height: 400px">
-            <el-table :data="show_refer_list">
+            <el-table :data="refer_list">
               <el-table-column type="expand">
                 <template slot-scope="scope">
                   <el-form label-position="left" class="refer_expand">
                     <el-form-item label="文献ID:"
-                      ><span>{{ scope.row.pid }}</span></el-form-item
+                      ><span>{{ scope.row.id }}</span></el-form-item
                     >
                     <el-form-item label="文献标题:"
                       ><span>{{ scope.row.title }}</span></el-form-item
                     >
                     <el-form-item label="文献作者:"
                       ><span
-                        v-for="item in scope.row.authors"
-                        :key="item.aid"
+                        v-for="(item, index) in scope.row.authors"
+                        :key="index"
                         style="padding-right: 15px"
-                        >{{ item.name }}(ID:{{ item.aid }})</span
+                        >{{ item.name }}</span
                       ></el-form-item
                     >
                     <el-form-item label="关键词:"
                       ><span
-                        v-for="item in scope.row.keywords"
-                        :key="item"
+                        v-for="(item, index) in scope.row.keywordList"
+                        :key="index"
                         style="padding-right: 15px"
                         >{{ item }}</span
                       ></el-form-item
                     >
                     <el-form-item label="摘要:">{{
-                      scope.row.abstract
+                      scope.row.abst
                     }}</el-form-item>
                   </el-form>
                 </template>
               </el-table-column>
-              <el-table-column prop="pid" label="文献ID"></el-table-column>
+              <!-- <el-table-column prop="id" label="文献ID"></el-table-column> -->
               <el-table-column prop="title" label="文献标题"></el-table-column>
-              <el-table-column prop="authors" label="文献作者"
+              <el-table-column prop="year" label="发表时间"
                 ><template slot-scope="scope">
-                  <span>{{ scope.row.authors[0].name }}</span>
+                  <span>{{ scope.row.year }}年</span>
                 </template>
               </el-table-column>
               <el-table-column label="操作">
                 <template slot-scope="scope">
-                  <el-button type="primary" @click="watch_refer(scope.row.pid)"
+                  <el-button type="primary" @click="watch_refer(scope.row.id)"
                     >查看</el-button
                   >
-                  <el-button type="danger" @click="delete_refer(scope.row.pid)"
+                  <el-button type="danger" @click="delete_refer(scope.row.id)"
                     >删除</el-button
                   >
                 </template>
               </el-table-column>
             </el-table>
-          </div>
-          <div style="text-align: center; padding: 13px 0">
-            <el-pagination
-              background
-              layout="prev, pager, next,sizes"
-              :current-page.sync="current_refer_page"
-              :page-size.sync="refer_page_size"
-              :page-sizes="[5, 10, 20, 40]"
-              :total="refer_list.length"
-              @current-change="change_refer_page"
-            >
-              <!-- 这里的total和上面的都要后端传全部总的 -->
-            </el-pagination>
+            <div style="text-align: center; padding: 13px 0">
+              <el-pagination
+                background
+                layout="prev, pager, next,sizes"
+                :current-page.sync="current_refer_page"
+                :page-size.sync="refer_page_size"
+                :page-sizes="[5, 10, 20, 40]"
+                :total="refer_num"
+                @current-change="change_refer_page"
+                @size-change="change_refer_page"
+              >
+                <!-- 这里的total和上面的都要后端传全部总的 -->
+              </el-pagination>
+            </div>
           </div>
         </el-tab-pane>
         <el-tab-pane label="门户审核">
@@ -282,8 +284,8 @@
               关键字:
               <span
                 class="keyword"
-                v-for="item in claim_refer.refer_keywords"
-                :key="item"
+                v-for="(item, index) in claim_refer.refer_keywords"
+                :key="index"
                 >{{ item }}</span
               >
             </div>
@@ -291,8 +293,8 @@
               作者:
               <span
                 class="keyword"
-                v-for="item in claim_refer.refer_authors"
-                :key="item"
+                v-for="(item, index) in claim_refer.refer_authors"
+                :key="index"
                 >{{ item.name }}</span
               >
             </div>
@@ -336,101 +338,25 @@ export default {
     return {
       session_id: "",
       s_user: "",
+      user_num: 10,
       order: 1,
-      select: "",
+      select: "title",
       s_refer: "",
+      refer_num: 0,
       current_user_page: 1,
       current_refer_page: 1,
-      current_claim_page: 1,
       user_page_size: 10,
       refer_page_size: 10,
-      claim_page_size: 10,
       refer_options: [
-        { value: "选项1", label: "关键词" },
-        { value: "选项2", label: "篇名" },
-        { value: "选项3", label: "作者" },
-        { value: "xul", label: "学科领域" },
-        { value: "选项4", label: "单位" },
-        { value: "选项5", label: "摘要" },
-        { value: "选项6", label: "分类号" },
-        { value: "选项7", label: "DOI" },
+        { value: "title", label: "篇名" },
+        { value: "keywords", label: "关键词" },
+        { value: "authors", label: "作者" },
+        { value: "venue", label: "期刊" },
+        { value: "abst", label: "摘要" },
+        { value: "doi", label: "DOI" },
       ],
-      user_list: [
-        {
-          user_name: "mkzi1",
-          user_id: "123456",
-          user_email: "jflsdj@jfdl.com",
-          user_state: false,
-        },
-        {
-          user_name: "mkzi2",
-          user_id: "1234542",
-          user_email: "jflsdj@jfdl.com",
-          user_state: true,
-        },
-        {
-          user_name: "mkzi3",
-          user_id: "123856",
-          user_email: "jflsdj@jfdl.com",
-          user_state: false,
-        },
-        {
-          user_name: "mkzi4",
-          user_id: "125456",
-          user_email: "jflsdj@jfdl.com",
-          user_state: false,
-        },
-        {
-          user_name: "mkzi5",
-          user_id: "1563456",
-          user_email: "jflsdj@jfdl.com",
-          user_state: false,
-        },
-        {
-          user_name: "mkzi6",
-          user_id: "1663456",
-          user_email: "jflsdj@jfdl.com",
-          user_state: false,
-        },
-      ],
-      refer_list: [
-        {
-          pid: 123456,
-          title: "bnti1",
-          authors: [
-            { name: "作者1", aid: 45678 },
-            { name: "作者2", aid: 454523 },
-            { name: "作者3", aid: 784554 },
-          ],
-          keywords: ["keyword1", "keyword2", "keyword3", "keyword4"],
-          abstract:
-            "jfjasdklfjsdnvklsjgiofhgsijgiernbkjgiojjkmksldfjskldjgioujsljg",
-        },
-        {
-          pid: 1231516,
-          title: "bnti2",
-          authors: [
-            { name: "作者1", aid: 45678 },
-            { name: "作者2", aid: 454523 },
-            { name: "作者3", aid: 784554 },
-          ],
-          keywords: ["keyword1", "keyword2", "keyword3", "keyword4"],
-          abstract:
-            "jfjasdklfjsdnvklsjgiofhgsijgiernbkjgiojjkmksldfjskldjgioujsljg",
-        },
-        {
-          pid: 1234556,
-          title: "bnti3",
-          authors: [
-            { name: "作者1", aid: 45678 },
-            { name: "作者2", aid: 454523 },
-            { name: "作者3", aid: 784554 },
-          ],
-          keywords: ["keyword1", "keyword2", "keyword3", "keyword4"],
-          abstract:
-            "jfjasdklfjsdnvklsjgiofhgsijgiernbkjgiojjkmksldfjskldjgioujsljg",
-        },
-      ],
+      user_list: [],
+      refer_list: [],
       portal: {
         apply_id: "",
         user_name: "sjflsd",
@@ -448,7 +374,7 @@ export default {
         user_id: 45465,
         refer_id: 456423,
         refer_title: "论文标题jfkd",
-        refer_keywords: ["fjdkfj", "jfdlfjld", "jfsfj", "fjdkfj"],
+        refer_keywords: ["fjdkfj", "jfdlfjld", "jfsfj", "fjdkfj121"],
         refer_abstract: "sfdsjflskdflksdjfffffffsdlfkj",
         refer_authors: [
           { name: "作者1", aid: 1495 },
@@ -484,8 +410,60 @@ export default {
       this.$message.info("管理员退出!");
       this.$router.push("/Mainpage");
     },
+    get_search_cond() {
+      //收集普通检索的条件
+      var flag = false;
+      var cls = [this.select];
+      var content = [this.s_refer];
+      var order;
+      var orderType;
+      if (this.order == 1) {
+        order = "year";
+        orderType = false;
+      } else if (this.order == 4) {
+        order = "year";
+        orderType = true;
+      } else if (this.order == 3) {
+        order = "n_citation";
+        orderType = false;
+      } else if (this.order == 6) {
+        order = "n_citation";
+        orderType = true;
+      }
+      var cond = {
+        flag: flag,
+        class: cls,
+        content: content,
+        order: order,
+        orderType: orderType,
+        page: this.current_refer_page,
+        size: this.refer_page_size,
+      };
+      return cond;
+    },
     search_user() {},
-    search_refer() {},
+    search_refer() {
+      // console.log(this.select);
+      // console.log(this.date_range);
+      if (this.s_refer === "") {
+        this.$message.info("请输入搜索关键字!");
+        return;
+      }
+      var search = this.get_search_cond();
+      // console.log(this.last_search);
+      this.$http
+        .post("/search", search)
+        .then((res) => {
+          //TODO:返回状态判断
+          // console.log(res);
+          this.refer_list = this.clone(res.data.result);
+          this.refer_num = res.data.amount;
+          // console.log(this.refer_list);
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
+    },
     ban_user(aid) {
       alert(aid);
     },
@@ -593,7 +571,9 @@ export default {
       this.claim_loading = false;
     },
     change_user_page(page) {},
-    change_refer_page(page) {},
+    change_refer_page(page) {
+      this.search_refer();
+    },
     set_order(type) {
       //排序
       // console.log(type);
@@ -602,21 +582,25 @@ export default {
       } else this.order = type;
       //>>>>>>>>>>>>>>>
       //需要重新获取
+      this.search_refer();
+    },
+    clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
     },
   },
   computed: {
-    show_user_list() {
-      return this.user_list.slice(
-        this.user_page_size * (this.current_user_page - 1),
-        this.user_page_size * this.current_user_page
-      );
-    },
-    show_refer_list() {
-      return this.refer_list.slice(
-        this.refer_page_size * (this.current_refer_page - 1),
-        this.refer_page_size * this.current_refer_page
-      );
-    },
+    // show_user_list() {
+    //   return this.user_list.slice(
+    //     this.user_page_size * (this.current_user_page - 1),
+    //     this.user_page_size * this.current_user_page
+    //   );
+    // },
+    // show_refer_list() {
+    //   return this.refer_list.slice(
+    //     this.refer_page_size * (this.current_refer_page - 1),
+    //     this.refer_page_size * this.current_refer_page
+    //   );
+    // },
   },
 };
 </script>
@@ -632,7 +616,7 @@ export default {
   line-height: 60px;
 }
 .main {
-  height: 650px;
+  height: 600px;
   // background-color: #eeeeee;
 }
 /deep/.el-tabs {
@@ -719,7 +703,7 @@ export default {
   width: 800px;
 }
 /deep/.el-tab-pane {
-  max-height: 650px;
+  max-height: 600px;
   overflow: auto;
 }
 .refer_title {

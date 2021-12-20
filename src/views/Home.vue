@@ -85,8 +85,9 @@ export default {
     },
   },
   created() {
+    this.$store.commit("initLog"); //可以刷新恢复登录状态
     this.user_avatar = window.sessionStorage.getItem("user_avatar");
-    // this.user_name = window.sessionStorage.getItem("user_name");
+    this.user_name = window.sessionStorage.getItem("user_name");
   },
 };
 </script>

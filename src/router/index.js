@@ -24,7 +24,7 @@ const routes = [
   {
     path: '/Home', component: Home, redirect: "/Mainpage", children: [
       { path: '/Mainpage', component: Mainpage },
-      { path: "/Search", component: Search },
+      { path: "/Search", name: "Search", component: Search },
       { path: "/Information/:id", component: Information },
       { path: "/Passage/:id", component: Passage },
       { path: "/Portal", component: Portal },

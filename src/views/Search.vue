@@ -6,12 +6,7 @@
           placeholder="请输入需要检索的文献信息..."
           v-model="searchkeywords"
         >
-          <el-select
-            v-model="select"
-            slot="prepend"
-            placeholder="检索类别"
-            style="width: 120px"
-          >
+          <el-select v-model="select" slot="prepend" style="width: 120px">
             <el-option
               v-for="item in advance_options"
               :key="item.value"
@@ -142,7 +137,7 @@
           ><i :class="order == 4 ? 'el-icon-sort-up' : 'el-icon-sort-down'"></i
         ></span>
       </div>
-      <div
+      <!-- <div
         @click="set_order(2)"
         class="order"
         :class="order == 2 || order == 5 ? 'order_choose' : 'order'"
@@ -150,7 +145,7 @@
         下载量<span :class="order == 2 || order == 5 ? 'show' : 'visible'"
           ><i :class="order == 5 ? 'el-icon-sort-up' : 'el-icon-sort-down'"></i
         ></span>
-      </div>
+      </div> -->
       <div
         @click="set_order(3)"
         class="order"
@@ -163,7 +158,10 @@
       </div>
     </div>
     <div class="search_list">
-      <div v-for="item in page_show" :key="item.id" class="list_card">
+      <div v-if="isNone" style="text-align: center">
+        <el-image :src="isNone_url" style="width: 300px"></el-image>
+      </div>
+      <div v-for="item in search_result" :key="item.id" class="list_card">
         <div>
           <span class="title" @click="information(item.id)">{{
             item.title
@@ -175,17 +173,20 @@
             v-for="(author, index) in item.authors"
             :key="index"
             v-if="index < 3"
+            @click="watch_author(author.id)"
           >
-            {{ author }} </span
-          ><span class="date">{{ item.date }}</span>
+            {{ author.name }} </span
+          ><span class="date">{{ item.year }}年</span>
         </div>
-        <div class="abstract">摘要：{{ item.abstract }}</div>
+        <div class="abstract">摘要: {{ item.abst }}</div>
         <div>
-          <span
+          <span style="font-size: 13px; color: #666666">关键词:</span
+          ><span
             class="keywords"
-            v-for="(keyword, index) in item.keywords"
+            v-for="(keyword, index) in item.keywordList"
             :key="index"
             v-if="index < 5"
+            @click="keyword_search(keyword)"
           >
             {{ keyword }}
           </span>
@@ -194,12 +195,12 @@
           <div class="button" @click="information(item.id)">
             <i class="el-icon-reading"></i>查看详情
           </div>
-          <div class="button" @click="collect(item.id)">
+          <div class="button" @click="collect(item)">
             <i class="el-icon-folder-add"></i>加入收藏
           </div>
           <div class="card_foot">
-            <span style="margin-right: 10px">被引:{{ item.cited }}</span
-            ><span>下载:{{ item.download }}</span>
+            <span style="margin-right: 10px">被引:{{ item.n_citation }}</span>
+            <!-- <span>下载:{{ item.download }}</span> -->
           </div>
         </div>
       </div>
@@ -212,8 +213,9 @@
         :current-page.sync="current_page"
         :page-size.sync="page_size"
         :page-sizes="[5, 10, 20, 40]"
-        :total="search_result.length"
+        :total="total_result"
         @current-change="change_page"
+        @size-change="change_size"
       >
       </el-pagination>
     </div>
@@ -224,11 +226,14 @@
 export default {
   data() {
     return {
+      isNone_url: require("../assets/imgs/isNone.png"),
+      isNone: true, //检索记录无时设为true,显示无数据画面
       last_search: {}, //上一次普通检索记录
       last_advanceSearch: {}, //上一次高级检索记录
+      last_search_type: 1, //1为普通搜索  2为高级检索
       //普通检索
       searchkeywords: "", //检索关键字
-      select: "", //检索类别
+      select: "title", //检索类别
       order: 1, //排序选项
       is_advance: false,
       current_page: 1, //当前页数
@@ -237,28 +242,26 @@ export default {
       advance_search_1: "", //检索关键字
       advance_search_2: "",
       advance_search_3: "",
-      advance_search_select1: "", //检索类别
-      advance_search_select2: "",
-      advance_search_select3: "",
-      advance_logic_1: "", //逻辑链接
-      advance_logic_2: "",
+      advance_search_select1: "title", //检索类别
+      advance_search_select2: "title",
+      advance_search_select3: "title",
+      advance_logic_1: "AND", //逻辑链接
+      advance_logic_2: "AND",
       date_range: "", //检索的时间范围
       advance_options: [
         //高级检索分类
-        { value: "选项1", label: "关键词" },
-        { value: "选项2", label: "篇名" },
-        { value: "选项3", label: "作者" },
-        { value: "xul", label: "学科领域" },
-        { value: "选项4", label: "单位" },
-        { value: "选项5", label: "摘要" },
-        { value: "选项6", label: "分类号" },
-        { value: "选项7", label: "DOI" },
+        { value: "title", label: "篇名" },
+        { value: "keywords", label: "关键词" },
+        { value: "authors", label: "作者" },
+        { value: "venue", label: "期刊" },
+        { value: "abst", label: "摘要" },
+        { value: "doi", label: "DOI" },
       ],
       advance_logic: [
         //高级检索逻辑
-        { label: "AND", value: "1" },
-        { label: "OR", value: "2" },
-        { label: "NOT", value: "3" },
+        { label: "AND", value: "AND" },
+        { label: "OR", value: "OR" },
+        { label: "NOT", value: "NOT" },
       ],
       pickerOptions: {
         //高级检索快捷时间
@@ -312,135 +315,192 @@ export default {
       },
       total_result: 1000,
       // page_show: [], //当前显示的条目
-      search_result: [
-        {
-          id: 123456,
-          title: "文献是十三订饭三分",
-          authors: ["作者1", "作者2", "作者3", "作者4"],
-          abstract:
-            "值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。",
-          date: "2021-11-20",
-          keywords: [
-            "关键词1",
-            "关键词2",
-            "关键词3",
-            "关键词4",
-            "关键词5",
-            "关键词6",
-          ],
-          cited: 54,
-          download: 100,
-        },
-        {
-          id: 123457,
-          title: "文献是",
-          authors: ["作者1", "作者2", "作者3", "作者4"],
-          abstract:
-            "值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。",
-          date: "2021-11-20",
-          keywords: [
-            "关键词1",
-            "关键词2",
-            "关键词3",
-            "关键词4",
-            "关键词5",
-            "关键词6",
-          ],
-          cited: 545,
-          download: 102,
-        },
-        {
-          id: 123458,
-          title: "文献是",
-          authors: ["作者1", "作者2", "作者3", "作者4"],
-          abstract:
-            "值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。",
-          date: "2021-11-20",
-          keywords: [
-            "关键词1",
-            "关键词2",
-            "关键词3",
-            "关键词4",
-            "关键词5",
-            "关键词6",
-          ],
-          cited: 54,
-          download: 100,
-        },
-        {
-          id: 1234112,
-          title: "文献是十三订饭三分",
-          authors: ["作者1", "作者2", "作者3", "作者4"],
-          abstract:
-            "值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。",
-          date: "2021-11-20",
-          keywords: [
-            "关键词1",
-            "关键词2",
-            "关键词3",
-            "关键词4",
-            "关键词5",
-            "关键词6",
-          ],
-          cited: 54,
-          download: 100,
-        },
-        {
-          id: 12348787,
-          title: "文献是十三订饭三分",
-          authors: ["作者1", "作者2", "作者3", "作者4"],
-          abstract:
-            "值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。",
-          date: "2021-11-20",
-          keywords: [
-            "关键词1",
-            "关键词2",
-            "关键词3",
-            "关键词4",
-            "关键词5",
-            "关键词6",
-          ],
-          cited: 54,
-          download: 100,
-        },
-        {
-          id: 124456,
-          title: "文献是十三订饭三分",
-          authors: ["作者1", "作者2", "作者3", "作者4"],
-          abstract:
-            "值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。",
-          date: "2021-11-20",
-          keywords: [
-            "关键词1",
-            "关键词2",
-            "关键词3",
-            "关键词4",
-            "关键词5",
-            "关键词6",
-          ],
-          cited: 54,
-          download: 100,
-        },
-      ],
+      search_result: [],
     };
   },
   mounted() {
-    var keyword = this.$store.state.search.keyword;
-    var advance = this.$store.state.search.isAdvance;
-    var option = this.$store.state.search.option;
-    if (advance) {
-      this.is_advance = true;
-    } else {
-      this.searchkeywords = keyword;
-      this.select = option;
-      this.search();
+    var keyword = this.$route.params.keyword;
+    var advance = this.$route.params.isAdvance;
+    var option = this.$route.params.select;
+    // console.log(advance);
+    // console.log(keyword);
+    // console.log(option);
+    // if (advance === "false") console.log(1111);
+    if (advance !== undefined) {
+      if (advance) {
+        this.is_advance = true;
+      } else {
+        this.searchkeywords = keyword;
+        this.select = option;
+        this.search();
+      }
     }
   },
   methods: {
-    search() {}, //搜索
-    search_in_result() {}, //在结果中搜索
-    advance_search() {}, //高级搜索
-    advance_search_in_result() {}, //高级搜索在结果中
+    get_search_cond() {
+      //收集普通检索的条件
+      var flag = false;
+      var cls = [this.select];
+      var content = [this.searchkeywords];
+      var order;
+      var orderType;
+      if (this.order == 1) {
+        order = "year";
+        orderType = false;
+      } else if (this.order == 4) {
+        order = "year";
+        orderType = true;
+      } else if (this.order == 3) {
+        order = "n_citation";
+        orderType = false;
+      } else if (this.order == 6) {
+        order = "n_citation";
+        orderType = true;
+      }
+      var cond = {
+        flag: flag,
+        class: cls,
+        content: content,
+        order: order,
+        orderType: orderType,
+        page: this.current_page,
+        size: this.page_size,
+      };
+      return cond;
+    },
+    get_advance_cond() {
+      var flag = true; //表示高级检索
+      var cls = []; //分类
+      var content = []; //关键字
+      var logic = []; //逻辑
+      var start_date = new Date(this.date_range[0]).getFullYear(); //开始时间
+      var end_date = new Date(this.date_range[1]).getFullYear(); //最终时间
+      // console.log(start_date + " " + end_date);
+      content.push(this.advance_search_1);
+      cls.push(this.advance_search_select1);
+      if (this.advance_search_2 !== "") {
+        content.push(this.advance_search_2);
+        cls.push(this.advance_search_select2);
+        logic.push(this.advance_logic_1);
+      }
+      if (this.advance_search_3 !== "") {
+        content.push(this.advance_search_3);
+        cls.push(this.advance_search_select3);
+        logic.push(this.advance_logic_2);
+      }
+      var order;
+      var orderType;
+      if (this.order == 1) {
+        order = "year";
+        orderType = false;
+      } else if (this.order == 4) {
+        order = "year";
+        orderType = true;
+      } else if (this.order == 3) {
+        order = "n_citation";
+        orderType = false;
+      } else if (this.order == 6) {
+        order = "n_citation";
+        orderType = true;
+      }
+      var cond = {
+        flag: flag,
+        class: cls,
+        order: order,
+        orderType: orderType,
+        page: this.current_page,
+        size: this.page_size,
+        logic: logic,
+        start_date: start_date,
+        end_date: end_date,
+      };
+      return cond;
+    },
+    search() {
+      this.last_search_type = 1;
+      // console.log(this.select);
+      // console.log(this.date_range);
+      if (this.searchkeywords === "") {
+        this.$message.info("请输入搜索关键字!");
+        return;
+      }
+      this.last_search = this.get_search_cond();
+      // console.log(this.last_search);
+      this.$http
+        .post("/search", this.last_search)
+        .then((res) => {
+          //TODO:返回状态判断
+          // console.log(res);
+          this.search_result = this.clone(res.data.result);
+          this.total_result = res.data.amount;
+          // console.log(this.total_result);
+          if (this.total_result === 0) this.isNone = true;
+          else this.isNone = false;
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
+    }, //搜索
+    search_in_result() {
+      var cur_cond = this.get_search_cond();
+      this.$http
+        .post("/searchinresult", {
+          firstrequest: this.last_search,
+          secondrequest: cur_cond,
+        })
+        .then((res) => {
+          // console.log(res);
+          this.search_result = this.clone(res.data.result);
+          this.total_result = res.data.amount;
+          this.last_search = cur_cond;
+          if (this.total_result === 0) this.isNone = true;
+          else this.isNone = false;
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
+    }, //在结果中搜索
+    advance_search() {
+      this.last_search_type = 2;
+      if (
+        this.advance_search_1 == "" &&
+        this.advance_search_2 == "" &&
+        this.advance_search_3 == ""
+      ) {
+        this.$message.info("请输入搜索关键字!");
+        return;
+      }
+      this.last_advanceSearch = this.get_advance_cond();
+      this.$http
+        .post("/search", this.last_advanceSearch)
+        .then((res) => {
+          this.search_result = this.clone(res.data.result);
+          this.total_result = res.data.amount;
+          if (this.total_result === 0) this.isNone = true;
+          else this.isNone = false;
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
+    }, //高级搜索
+    advance_search_in_result() {
+      var cur_cond = this.get_advance_cond();
+      this.$http
+        .post("/searchinresult", {
+          firstrequest: this.last_advanceSearch,
+          secondrequest: cur_cond,
+        })
+        .then((res) => {
+          this.search_result = this.clone(res.data.result);
+          this.total_result = res.data.amount;
+          this.last_advanceSearch = cur_cond;
+          if (this.total_result === 0) this.isNone = true;
+          else this.isNone = false;
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
+    }, //高级搜索在结果中
     advance() {
       //高级搜索切换
       if (this.is_advance) this.is_advance = false;
@@ -454,40 +514,103 @@ export default {
       } else this.order = type;
       //>>>>>>>>>>>>>>>
       //需要重新获取
+      if (this.last_search_type == 1) {
+        this.search();
+      } else {
+        this.advance_search();
+      }
     },
     information(id) {
       //查看详情
       // this.$router.push("Information/" + id);
       const { href } = this.$router.resolve("/Information/" + id);
       window.open(href, "_blank");
-      console.log("查看详情" + id);
+      // console.log("查看详情" + id);
     },
-    collect(id) {
+    keyword_search(keyword) {
+      // const { href } = this.$router.resolve({
+      //   name: "Search",
+      //   params: {
+      //     keyword: keyword,
+      //     isAdvance: false,
+      //     select: "keywords",
+      //   },
+      // });
+      // window.open(href, "_blank");
+      this.searchkeywords = keyword;
+      this.select = "keywords";
+      this.search();
+    },
+    watch_author(author_id) {
+      alert(author_id); //TODO
+    },
+    collect(item) {
       //添加收藏
-      console.log("收藏" + id);
+      // console.log(this.$store.state.isLogin);
+      if (this.$store.state.isLogin === false) {
+        this.$message.info("请先登录再收藏!");
+        return;
+      }
+      var author_names = [];
+      for (var i = 0; i < item.authors.length; i++) {
+        author_names.push(item.authors[i].name);
+      }
+      var name = author_names.join(" ");
+      var user_id = window.sessionStorage.getItem("user_id");
+      this.$http
+        .post("/Collections/addCollections", {
+          user_id: user_id,
+          paper_id: item.id,
+          paper_name: item.title,
+          author: name,
+        })
+        .then((res) => {
+          if (res.data.success === "true") {
+            this.$message.success("收藏成功!");
+          } else {
+            this.$message.error(res.data.message);
+          }
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
     },
     change_page(cur_page) {
-      console.log(cur_page);
+      // console.log(cur_page);
+      if (this.last_search_type == 1) {
+        this.search();
+      } else {
+        this.advance_search();
+      }
+    },
+    change_size(cur_size) {
+      this.change_page();
     },
     reset() {
       //重置
       this.advance_search_1 = "";
       this.advance_search_2 = "";
       this.advance_search_3 = "";
-      this.advance_search_select1 = "";
-      this.advance_search_select2 = "";
-      this.advance_search_select3 = "";
-      this.advance_logic_1 = "";
-      this.advance_logic_2 = "";
+      this.advance_search_select1 = "title";
+      this.advance_search_select2 = "title";
+      this.advance_search_select3 = "title";
+      this.advance_logic_1 = "AND";
+      this.advance_logic_2 = "AND";
       this.date_range = "";
+    },
+    clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
     },
   },
   computed: {
-    page_show() {
-      return this.search_result.slice(
-        this.page_size * (this.current_page - 1),
-        this.page_size * this.current_page
-      );
+    // page_show() {
+    //   return this.search_result.slice(
+    //     this.page_size * (this.current_page - 1),
+    //     this.page_size * this.current_page
+    //   );
+    // },
+    length() {
+      return this.search_result.length;
     },
   },
 };

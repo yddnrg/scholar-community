@@ -13,33 +13,34 @@
       <div class="button"><i class="el-icon-link"></i>分享</div>
     </div>
     <div class="li">
-      <span style="font-weight: 600" class="abstract">摘要：</span
-      ><span class="abstract">{{ information.abstract }}</span>
+      <span style="font-weight: 600" class="abstract">摘要: </span
+      ><span class="abstract">{{ information.abst }}</span>
     </div>
     <div class="li">
-      <span class="pre">关键词：</span>
+      <span class="pre">关键词: </span>
       <span
         class="keywords"
         v-for="(keyword, index) in information.keywords"
         :key="index"
+        @click="search(keyword)"
       >
         {{ keyword }}
       </span>
     </div>
     <div class="li">
-      <span class="pre">作者：</span>
+      <span class="pre">作者: </span>
       <span
         class="author"
         v-for="(author, index) in information.authors"
         :key="index"
-        >{{ author }}</span
+        >{{ author.name }}</span
       >
     </div>
     <div class="li">
-      <span class="pre">发布时间：</span><span>{{ information.date }}</span>
+      <span class="pre">发布时间: </span><span>{{ information.year }}</span>
     </div>
     <div class="li">
-      <span class="pre">单位：</span
+      <span class="pre">单位: </span
       ><span
         class="organisation"
         v-for="(organisation, index) in information.organisations"
@@ -48,14 +49,27 @@
       >
     </div>
     <div class="li">
-      <span class="pre">分类号：</span><span>{{ information.doi }}</span>
+      <span class="pre">语言: </span><span>{{ information.lang }}</span>
+    </div>
+    <div class="li">
+      <span class="pre">期刊: </span><span>{{ information.venue.raw }}</span>
+    </div>
+    <div class="li">
+      <span class="pre">开始页: </span><span>{{ information.page_start }}</span>
+    </div>
+    <div class="li">
+      <span class="pre">末尾页: </span><span>{{ information.page_end }}</span>
+    </div>
+
+    <div class="li">
+      <span class="pre">DOI: </span><span>{{ information.doi }}</span>
     </div>
     <div
       style="border-top: 1px dashed #ccc; height: 20px; margin: 10px 0"
     ></div>
     <div class="footer">
       <el-tabs type="border-card">
-        <el-tab-pane label="引文网络"
+        <!-- <el-tab-pane label="引文网络"
           ><div
             v-for="(article, index) in information.cite"
             :key="index"
@@ -63,7 +77,7 @@
           >
             [{{ index + 1 }}]. {{ article.title }}
           </div></el-tab-pane
-        >
+        > -->
         <el-tab-pane label="相关文献"
           ><div
             v-for="(article, index) in information.relative"
@@ -75,12 +89,7 @@
         >
       </el-tabs>
     </div>
-    <el-dialog
-      title="请输入您的信息"
-      :visible.sync="dialog"
-      width="50%"
-      :before-close="dialogClose"
-    >
+    <el-dialog title="请输入您的信息" :visible.sync="dialog" width="50%">
       <div>
         <el-form ref="applyForm" :model="claim" label-width="80px">
           <el-form-item label="您的姓名">
@@ -119,7 +128,7 @@ export default {
   data() {
     return {
       id: "", //论文id
-      information: "",
+      information: {},
       dialog: false,
       claim: {
         real_name: "",
@@ -131,8 +140,8 @@ export default {
   },
   methods: {
     read() {
-      const { href } = this.$router.resolve("/Passage/" + this.id);
-      window.open(href, "_blank");
+      // const { href } = this.$router.resolve("/Passage/" + this.id);
+      window.open("http://" + this.information.url, "_blank");
     },
     claim_refer() {
       this.dialog = true;
@@ -141,39 +150,67 @@ export default {
       this.dialog = false;
       alert("1");
     },
+    search(keyword) {
+      const { href } = this.$router.resolve(
+        "/Search/" + keyword + "/keywords/false"
+      );
+      window.open(href, "_blank");
+    },
   },
   mounted() {
     var id = this.$route.params.id;
     this.id = id;
     this.information = {
-      id: 12348787,
-      doi: "10.7498/aps.70.20210603",
-      title: "文献是十三订饭三分",
-      authors: ["作者1", "作者2", "作者3", "作者4"],
-      abstract:
-        "值得注意的是，两个project是独立的，即使你没有完成第一个project，对第二个project的测试也不会产生什么影响。还有一些内容在官方pintos guide中都有提到，建议在开始着手修改代码前，通读一遍上文提到的官网教程。",
-      date: "2021-11-20",
-      keywords: [
-        "关键词1",
-        "关键词2",
-        "关键词3",
-        "关键词4",
-        "关键词5",
-        "关键词6",
+      id: "53e9978ab7602d9701f47d0d",
+      title: "CT引导下腹腔神经丛毁损治疗顽固性腹部癌痛的护理",
+      content: null,
+      abst: "nullCT引导下腹腔神经丛毁损治疗顽固性腹部癌痛的护理CT引导下腹腔神经丛毁损治疗顽固性腹部癌痛的护理CT引导下腹腔神经丛毁损治疗顽固性腹部癌痛的护理CT引导下腹腔神经丛毁损治疗顽固性腹部癌痛的护理",
+      authors: [
+        {
+          id: "542cc87ddabfae4741522a8d",
+          name: "null",
+          org: null,
+        },
+        {
+          id: "542c0942dabfae2b4e1d22ab",
+          name: "null",
+          org: null,
+        },
+        {
+          id: "null",
+          name: "null",
+          org: null,
+        },
+        {
+          id: "542a9f89dabfae5346b02b33",
+          name: "null",
+          org: null,
+        },
+        {
+          id: "542c2674dabfae216e623478",
+          name: "null",
+          org: null,
+        },
       ],
-      cited: 54,
-      download: 100,
-      organisations: ["北京大学", "清华大学"],
-      cite: [
-        { title: "这是引用的文献标题", id: 1565112 },
-        { title: "这是引用的文献标题2", id: 11212112 },
-        { title: "这是引用的文献标题3", id: 15651212 },
-      ],
-      relative: [
-        { title: "这是相关的文献标题", id: 115155112 },
-        { title: "这是相关的文献标题2", id: 145212112 },
-        { title: "这是相关的文献标题3", id: 15655212 },
-      ],
+      doc_type: null,
+      doi: "121d2212",
+      isbn: null,
+      issn: null,
+      issue: "08",
+      keywords: ["CT guided Neurolytic celiac plexus block Nursing"],
+      lang: "zh",
+      n_citation: 0,
+      page_end: "94",
+      page_start: "93",
+      pdf: null,
+      publisher: null,
+      url: "www.baidu.com",
+      venue: {
+        id: "5451a5b7e0cf0b02b5f3495c",
+        raw: "Journal of Nurses Training",
+      },
+      volume: null,
+      year: 2013,
     };
   },
 };

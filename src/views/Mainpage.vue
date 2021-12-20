@@ -94,7 +94,7 @@ export default {
   data() {
     return {
       searchkeywords: "", //检索关键字
-      select: "", //检索类别
+      select: "title", //检索类别
       currenttitle: [
         {
           title: "",
@@ -143,45 +143,29 @@ export default {
       ],
       advance_options: [
         //高级检索分类
-        {
-          value: "选项1",
-          label: "关键词",
-        },
-        {
-          value: "选项2",
-          label: "篇名",
-        },
-        {
-          value: "选项3",
-          label: "作者",
-        },
-        {
-          value: "选项4",
-          label: "单位",
-        },
-        {
-          value: "选项5",
-          label: "摘要",
-        },
-        {
-          value: "选项6",
-          label: "分类号",
-        },
-        {
-          value: "选项7",
-          label: "DOI",
-        },
+        { value: "title", label: "篇名" },
+        { value: "keywords", label: "关键词" },
+        { value: "authors", label: "作者" },
+        { value: "venue", label: "期刊" },
+        { value: "abst", label: "摘要" },
+        { value: "doi", label: "DOI" },
       ],
     };
   },
   methods: {
     search(isAdvance) {
-      this.$store.commit("search", {
-        keyword: this.searchkeywords,
-        option: this.select,
-        isAdvance: isAdvance,
+      if (this.searchkeywords === "" && !isAdvance) {
+        this.$message.info("请输入搜索关键字!");
+        return;
+      }
+      this.$router.push({
+        name: "Search",
+        params: {
+          select: this.select,
+          keyword: this.searchkeywords,
+          isAdvance: isAdvance,
+        },
       });
-      this.$router.push("/Search");
     },
     turnportal() {
       this.$router.push("/Portal");

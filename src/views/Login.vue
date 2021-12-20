@@ -229,13 +229,14 @@ export default {
                 "portal_id",
                 res.data.research_portal_id
               ); //门户id
-              this.$message.success(res.data.message);
-              if (res.data.user_id[0] === "-") {
-                this.$stroe.commit("adminLogin");
+              this.$message.success("登录成功!");
+              console.log(res.data);
+              if (res.data.user_id < 0) {
+                this.$store.commit("adminLogin");
                 this.$router.push("/Manage");
               } else {
                 this.$store.commit("login");
-                this.$roter.push("/Mainpage");
+                this.$router.push("/Mainpage");
               }
             } else {
               this.$message.error(res.data.message);
