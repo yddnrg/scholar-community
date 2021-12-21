@@ -54,9 +54,9 @@
     <div class="li">
       <span class="pre">语言: </span><span>{{ information.lang }}</span>
     </div>
-    <div class="li">
+    <!-- <div class="li">
       <span class="pre">期刊: </span><span>{{ information.venue.raw }}</span>
-    </div>
+    </div> -->
     <div class="li">
       <span class="pre">开始页: </span><span>{{ information.page_start }}</span>
     </div>
@@ -233,12 +233,14 @@ export default {
     this.$http
       .post("/getById", { id: id })
       .then((res) => {
-        this.information = this.clone(res.data.paper);
+        console.log(res);
+        this.information = this.clone(res.data);
       })
       .catch((err) => {
         this.$message.error("网络错误,请稍后再试!");
       });
-    this.$http.post("/Browse/addBrowse", {});
+    //TODO
+    // this.$http.post("/Browse/addBrowse", {});
   },
 };
 </script>

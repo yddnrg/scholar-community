@@ -303,7 +303,7 @@ export default {
 
 <style lang="less" scoped>
 .bg {
-  background-image: url(https://th.bing.com/th/id/Rd6b536429ab44afea81917a8b972f985?rik=o7vAgRE0JiouTw&riu=http%3a%2f%2fwww.tianlaiedu.com%2fUpFile%2fimage%2f20180117%2f20180117151032_8959.jpg&ehk=wOF%2b7u%2bACDKInZslJo4ciopiJ%2b6e8j7Wzq%2fNbvTLxuM%3d&risl=&pid=ImgRaw);
+  background-image: url("../assets/imgs/back.png");
   background-repeat: no-repeat;
   background-size: cover;
   position: fixed;

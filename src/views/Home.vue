@@ -5,11 +5,20 @@
       <span v-if="this.$store.state.isLogin === false" class="button_group"
         ><el-button @click="login" class="btn">登录</el-button
         ><el-button @click="login" class="btn">注册</el-button></span
-      ><span v-if="this.$store.state.isLogin === true" class="item">
+      ><span class="item">
         <span @click="mainpage" class="menu">主页</span
         ><span @click="search" class="menu">检索文献</span
-        ><span @click="personal" class="menu">个人中心</span
-        ><span @click="collect" class="menu">我的收藏</span>
+        ><span
+          @click="personal"
+          class="menu"
+          v-if="this.$store.state.isLogin === true"
+          >个人中心</span
+        ><span
+          @click="collect"
+          class="menu"
+          v-if="this.$store.state.isLogin === true"
+          >我的收藏</span
+        >
       </span>
       <span v-if="this.$store.state.isLogin === true" class="usr"
         ><el-avatar :src="user_avatar" class="ava"></el-avatar
@@ -97,9 +106,10 @@ export default {
 <style lang="less" scoped>
 .main {
   min-width: 1000px;
+  background-image: url("../assets/imgs/back.png");
 }
 .header {
-  background-color: rgba(247, 247, 247, 0.8);
+  background-color: rgb(255, 255, 255);
   height: 60px;
   line-height: 60px;
   position: sticky;
@@ -135,7 +145,7 @@ export default {
 }
 .item {
   position: absolute;
-  right: 200px;
+  left: 965px;
 }
 .button_group {
   position: absolute;

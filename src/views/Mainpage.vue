@@ -1,50 +1,75 @@
 <template>
-  <div>
-    <!--<div><el-button @click="search">搜索</el-button></div>
-    <el-menu :default-active="activeIndex" class="el-menu-demo" mode="horizontal" @select="handleSelect">
-  <el-menu-item index="1" @click="turnportal">个人中心</el-menu-item>
-  <el-menu-item index="2" @click="turnhistory">浏览记录</el-menu-item>
-  <el-menu-item index="3" @click="turncollect">我的收藏</el-menu-item>
-</el-menu>-->
-    <div class="search_box">
-      <div class="search_input">
-        <el-input
-          placeholder="请输入需要检索的文献信息..."
-          v-model="searchkeywords"
-        >
-          <el-select v-model="select" slot="prepend" style="width: 100px">
-            <el-option
-              v-for="item in advance_options"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            ></el-option>
-          </el-select>
-          <el-button
-            slot="append"
-            icon="el-icon-search"
-            @click="search(false)"
-          ></el-button>
-          <el-divider
-            direction="vertical"
-            slot="append"
-            style="padding: 0 15px"
-          ></el-divider
-          ><el-button slot="append" @click="search(true)"
-            >高级检索</el-button
-          ></el-input
-        >
+  <div class="whole">
+    <div class="main">
+      <div style="background-color: #f6f7f9">
+        <div class="search_box">
+          <div class="search_input">
+            <el-input
+              placeholder="请输入需要检索的文献信息..."
+              v-model="searchkeywords"
+            >
+              <el-select v-model="select" slot="prepend" style="width: 100px">
+                <el-option
+                  v-for="item in advance_options"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                ></el-option>
+              </el-select>
+              <el-button
+                slot="append"
+                icon="el-icon-search"
+                @click="search(false)"
+              ></el-button>
+              <el-divider
+                direction="vertical"
+                slot="append"
+                style="padding: 0 15px"
+              ></el-divider
+              ><el-button slot="append" @click="search(true)"
+                >高级检索</el-button
+              ></el-input
+            >
+          </div>
+        </div>
       </div>
+      <!-- <div style="height: 10px; border-top: 1px dashed #ccc"></div> -->
+      <div style="width: 80%; margin: 20px auto">
+        <el-carousel :interval="4000" type="card" height="300px">
+          <el-carousel-item v-for="item in show_img" :key="item">
+            <el-image :src="item"></el-image>
+          </el-carousel-item>
+        </el-carousel>
+      </div>
+      <div class="present">
+        <span class="card" style="background-color: #fbfcfe">
+          <div class="h3">检索海量文献资源</div>
+          <span class="content"
+            >本平台拥有海量的文献,涵盖人文、社会科学、自然科学、形式科学、应用科学等各领域的最新研究成果。</span
+          >
+        </span>
+        <span class="card" style="background-color: #fbfffe">
+          <div class="h3">提升学术影响力</div>
+          <span class="content"
+            >学者可在本平台持续维护自己的科研门户，将其打造成自己的学术名片，通过分享主页增加自己在学术界的影响力。</span
+          >
+        </span>
+        <span class="card" style="background-color: #fffdf9">
+          <div class="h3">获取最新前沿文献</div>
+          <span class="content"
+            >本平台高强度持续更新最新文献，让你紧跟科研前沿，让你实时获取顶尖科学家的最新成果。</span
+          >
+        </span>
+      </div>
+      <!-- <div style="height: 10px; border-bottom: 1px dashed #ccc"></div> -->
       <div class="allbox">
         <div class="left">
-          <el-header>
-            <span class="title">热门文章</span>
-          </el-header>
+          <span class="title">热门文章</span>
 
           <el-table :data="paperdata.slice(0, 5)">
             <el-table-column label="排名" width="50" type="index">
             </el-table-column>
-            <el-table-column label="标题" prop="title" width="400">
+            <el-table-column label="标题" prop="title" width="200">
             </el-table-column>
             <el-table-column label="引用量" prop="citations" width="100">
             </el-table-column>
@@ -60,11 +85,8 @@
             </el-table-column>
           </el-table>
         </div>
-
         <div class="right">
-          <el-header>
-            <span class="title">知名学者</span>
-          </el-header>
+          <span class="title">知名学者</span>
           <el-table :data="authordata.slice(0, 5)">
             <el-table-column label="排名" width="50" type="index">
             </el-table-column>
@@ -114,9 +136,14 @@ export default {
       .catch((err) => {
         this.$message.error("网络错误");
       });
+    this.show_img.push(require("../assets/imgs/show1.png"));
+    this.show_img.push(require("../assets/imgs/show2.png"));
+    this.show_img.push(require("../assets/imgs/show3.png"));
+    this.show_img.push(require("../assets/imgs/show4.png"));
   },
   data() {
     return {
+      show_img: [],
       searchkeywords: "", //检索关键字
       select: "title", //检索类别
       advance_options: [
@@ -130,8 +157,6 @@ export default {
       ],
       paperdata: "",
       authordata: "",
-      // currenttitle: [],
-      // currentauthor: [],
       titlenum: 5,
       typenum: 5,
     };
@@ -175,198 +200,102 @@ export default {
     turncollect() {
       this.$router.push("/Collect");
     },
-    // changecurrent() {
-    //   //console.log(this.paperdata);
-    //   for (var i = 0; i < this.titlenum; i++) {
-    //     var a = {
-    //       title: "",
-    //       rank: "",
-    //       citations: "",
-    //       paperid: "",
-    //     };
-    //     a.title = this.paperdata[i].title;
-    //     a.rank = i + 1;
-    //     a.citations = this.paperdata[i].citations;
-    //     a.paperid = this.paperdata[i].paperid;
-    //     this.currenttitle.push(a);
-    //   }
-    //   for (var i = 0; i < this.typenum; i++) {
-    //     var b = {
-    //       name: "",
-    //       num: "",
-    //       rank: "",
-    //       authorid: "",
-    //     };
-    //     b.name = this.authordata[i].name;
-    //     b.num = this.authordata[i].num;
-    //     b.rank = i + 1;
-    //     b.authorid = this.authordata[i].authorid;
-    //     this.currentauthor.push(b);
-    //   }
-    // },
   },
 };
 </script>
 
 <style lang="less" scoped>
 .whole {
-  width: 65%;
   height: 100%;
   margin: 0 auto;
-  background-color: #ffffff;
   font-family: "Microsoft YaHei";
   min-width: 700px;
 }
 .search_box {
   // background-color: blue;
   height: 60px;
-  width: 55%;
+  width: 50%;
   margin: 0px auto;
-  padding-top: 25px;
+  padding-top: 45px;
+  padding-bottom: 20px;
 }
 /deep/.el-divider--vertical {
   height: 2em;
   margin: 0 18px;
 }
-.advance_search {
-  margin: 15px auto;
-  width: 87%;
-}
-.advance_item {
-  margin: 10px auto;
-  text-align: center;
-}
-.search_list {
-  margin-top: 40px;
-  min-height: 450px;
-}
-.search_set {
-  font-size: 17px;
-  margin: 15px 0;
-  text-align: right;
-}
-.order {
-  display: inline;
-  margin: 0 10px;
-  user-select: none;
-}
-.order_choose {
-  color: #0f5de5;
-}
-.order:hover {
-  color: #0f5de5;
-  cursor: pointer;
-}
-.card_foot {
-  float: right;
-  font-size: 13px;
-  color: #666666;
-}
-.list_card {
-  padding: 10px 35px;
-  border-top: 1px dashed #ccc;
-  border-right: 1px solid #ccc;
-  border-left: 1px solid #ccc;
-}
-.title {
-  display: inline-block;
-  padding: 7px 0;
-  font-size: 20px;
-  font-family: "Microsoft YaHei";
-  font-weight: bold;
-  color: #215db1;
-  user-select: none;
-}
-.title:hover {
-  color: #ff6c00;
-  cursor: pointer;
-}
-.author {
-  font-size: 13px;
-  color: #417dc9;
-  display: inline-block;
-  padding: 7px 7px;
-  user-select: none;
-}
-.author:hover {
-  color: #ff6c00;
-  cursor: pointer;
-}
-.date {
-  float: right;
-  margin-right: 100px;
-  font-size: 13px;
-  user-select: none;
-  color: #666666;
-}
-.abstract {
-  font-size: 12px;
-  color: #666666;
-  user-select: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-.keywords:hover {
-  cursor: pointer;
-  color: #ff6c00;
-}
-.keywords {
-  font-size: 13px;
-  color: #417dc9;
-  display: inline-block;
-  padding: 7px 5px;
-  text-decoration: underline;
-}
-.button {
-  font-size: 14px;
-  color: #417dc9;
-  display: inline-block;
-  padding: 4px 10px;
-  margin-right: 15px;
-  border-radius: 5px;
-  border: 1px solid #417dc9;
-  user-select: none;
-}
-.button:hover {
-  background-color: #417dc9;
-  color: white;
-  cursor: pointer;
-}
-/deep/.el-icon-reading {
-  padding-right: 4px;
-}
-/deep/.el-icon-folder-add {
-  padding-right: 4px;
-}
+
 .left {
-  position: absolute;
-  width: 700px;
-  top: 180px; /* 距离上面的像素 */
-  left: 0px;
-  bottom: 0px;
-  overflow: auto; /* 当内容过多时y轴出现滚动条 */
+  // position: absolute;
+  display: inline-block;
+  width: 550px;
+  padding: 20px 35px;
+  // top: 180px; /* 距离上面的像素 */
+  // left: 0px;
+  // bottom: 0px;
+  // overflow: auto; /* 当内容过多时y轴出现滚动条 */
 }
 
 .right {
-  position: absolute;
-  top: 180px;
-  left: 700px;
-  bottom: 0px;
-  right: 0px; /* 距离右边0像素 */
-  padding: 10px;
-  overflow-y: auto; /* 当内容过多时y轴出现滚动条 */
-  /* background-color: red; */
+  display: inline-block;
+  width: 550px;
+  padding: 20px 35px;
+  // // position: absolute;
+  // top: 180px;
+  // left: 700px;
+  // bottom: 0px;
+  // right: 0px; /* 距离右边0像素 */
+  // padding: 10px;
+  // overflow-y: auto; /* 当内容过多时y轴出现滚动条 */
+  // /* background-color: red; */
 }
 .title {
-  display: inline-block;
   padding: 7px 0;
   font-size: 20px;
   font-family: "Microsoft YaHei";
   font-weight: bold;
   color: #215db1;
   user-select: none;
+  float: left;
+}
+.main {
+  margin: 0 auto;
+  min-height: 650px;
+  width: 85%;
+  background-color: #ffffff;
+  box-shadow: 0 0 6px rgba(207, 216, 221, 0.63),
+    0 4px 6px rgba(207, 216, 221, 0.63);
+}
+.allbox {
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  background-color: #f6f7f9;
+}
+.present {
+  width: 100%;
+  text-align: center;
+  padding: 20px 0;
+}
+.card {
+  display: inline-block;
+  margin: 10px;
+  padding: 15px 25px;
+  height: 150px;
+  width: 300px;
+  color: #333333;
+  vertical-align: center;
+  // background-color: red;
+  box-shadow: 0 0 6px rgba(207, 216, 221, 0.63),
+    0 4px 6px rgba(207, 216, 221, 0.63);
+}
+.h3 {
+  font-size: 20px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.content {
+  font-size: 15px;
+  line-height: 35px;
+  color: #666666;
 }
 </style>

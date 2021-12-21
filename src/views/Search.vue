@@ -39,7 +39,9 @@
     </div>
     <div class="advance_search" v-if="is_advance">
       <div class="advance_item">
-        <el-input v-model="advance_search_1"
+        <el-input
+          v-model="advance_search_1"
+          placeholder="请输入需要检索的文献信息..."
           ><el-select
             v-model="advance_search_select1"
             slot="prepend"
@@ -65,7 +67,9 @@
         ></el-input>
       </div>
       <div class="advance_item">
-        <el-input v-model="advance_search_2"
+        <el-input
+          v-model="advance_search_2"
+          placeholder="请输入需要检索的文献信息..."
           ><el-select
             v-model="advance_search_select2"
             slot="prepend"
@@ -91,7 +95,9 @@
         ></el-input>
       </div>
       <div class="advance_item">
-        <el-input v-model="advance_search_3"
+        <el-input
+          v-model="advance_search_3"
+          placeholder="请输入需要检索的文献信息..."
           ><el-select
             v-model="advance_search_select3"
             slot="prepend"
@@ -158,7 +164,7 @@
         ></span>
       </div>
     </div>
-    <div class="search_list">
+    <div class="search_list" v-loading="loading">
       <div v-if="isNone" style="text-align: center">
         <el-image :src="isNone_url" style="width: 300px"></el-image>
       </div>
@@ -227,6 +233,7 @@
 export default {
   data() {
     return {
+      loading: false,
       isNone_url: require("../assets/imgs/isNone.png"),
       isNone: true, //检索记录无时设为true,显示无数据画面
       last_search: {}, //上一次普通检索记录
@@ -445,6 +452,7 @@ export default {
       return cond;
     },
     search() {
+      this.loading = true;
       this.last_search_type = 1;
       // console.log(this.select);
       // console.log(this.date_range);
@@ -463,12 +471,15 @@ export default {
           // console.log(this.total_result);
           if (this.total_result === 0) this.isNone = true;
           else this.isNone = false;
+          this.loading = false;
         })
         .catch((err) => {
           this.$message.error("网络错误,请稍后再试!");
+          this.loading = false;
         });
     }, //搜索
     search_in_result() {
+      this.loading = true;
       var cur_cond = this.get_search_cond();
       this.$http
         .post("/searchinresult", {
@@ -482,12 +493,15 @@ export default {
           this.last_search = cur_cond;
           if (this.total_result === 0) this.isNone = true;
           else this.isNone = false;
+          this.loading = false;
         })
         .catch((err) => {
           this.$message.error("网络错误,请稍后再试!");
+          this.loading = false;
         });
     }, //在结果中搜索
     advance_search() {
+      this.loading = true;
       this.last_search_type = 2;
       if (
         this.advance_search_1 == "" &&
@@ -505,12 +519,15 @@ export default {
           this.total_result = res.data.amount;
           if (this.total_result === 0) this.isNone = true;
           else this.isNone = false;
+          this.loading = false;
         })
         .catch((err) => {
           this.$message.error("网络错误,请稍后再试!");
+          this.loading = false;
         });
     }, //高级搜索
     advance_search_in_result() {
+      this.loading = true;
       var cur_cond = this.get_advance_cond();
       this.$http
         .post("/searchinresult", {
@@ -523,9 +540,11 @@ export default {
           this.last_advanceSearch = cur_cond;
           if (this.total_result === 0) this.isNone = true;
           else this.isNone = false;
+          this.loading = false;
         })
         .catch((err) => {
           this.$message.error("网络错误,请稍后再试!");
+          this.loading = false;
         });
     }, //高级搜索在结果中
     advance() {
@@ -649,7 +668,8 @@ export default {
   height: 60px;
   width: 80%;
   margin: 0px auto;
-  padding-top: 25px;
+  padding-top: 45px;
+  padding-bottom: 20px;
 }
 /deep/.el-divider--vertical {
   height: 2em;
