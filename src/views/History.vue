@@ -5,7 +5,16 @@
         <div class="icon-size" style="color:#fff">
           <i class="el-icon-location"></i>&nbsp;浏览记录
         </div>
-        <div style="position: relative; width: 1000px; height: 650px;margin:0 auto">
+        <div
+          style="
+            position: relative;
+            width: 1000px;
+            height: 600px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 10px 20px;
+          "
+        >
           <div style="width: 1000px; margin: 0 auto">
             <el-table
               :data="currentpaper"
