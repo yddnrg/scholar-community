@@ -3,7 +3,7 @@
     <el-container>
         <el-main>
             <div class="icon-size"><i class="el-icon-location"></i>&nbsp;我的收藏</div>
-            <div  style="position: relative;width: 1000px;height:650px;">
+            <div  style="position: relative;width: 1000px;height:650px;margin:0 auto">
               <div style="width:1000px;margin:0 auto;">
                 <el-table
                   :data="currentpaper"
@@ -15,12 +15,12 @@
                   <el-table-column
                     prop="papername"
                     label="文献标题"
-                    width="200">
+                    width="400">
                   </el-table-column>
                   <el-table-column
                     prop="paperauthor"
                     label="文献作者"
-                    width="200">
+                    width="300">
                   </el-table-column>
                   <el-table-column
                     label="操作"

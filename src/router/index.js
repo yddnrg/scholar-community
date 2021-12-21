@@ -9,6 +9,7 @@ import Portal from "../views/Portal.vue"
 import Passage from "../views/Passage.vue"
 import Manage from "../views/Manage.vue"
 import History from "../views/History.vue"
+import Collect from "../views/Collect.vue"
 import vueToPdf from 'vue-to-pdf'//用于导出文献pdf
 
 Vue.use(VueRouter)
@@ -29,7 +30,8 @@ const routes = [
       { path: "/Information/:id", component: Information },
       { path: "/Passage/:id", component: Passage },
       { path: "/Portal", component: Portal },
-      { path:"/History", component: History}
+      { path:"/History", component: History},
+      { path:"/Collect", component: Collect},
     ]
   },
   { path: "/Login", component: Login },
