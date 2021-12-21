@@ -2,7 +2,7 @@
   <div>
     <el-container>
       <el-main>
-        <div class="icon-size">
+        <div class="icon-size" style="color:#fff">
           <i class="el-icon-location"></i>&nbsp;浏览记录
         </div>
         <div style="position: relative; width: 1000px; height: 650px;margin:0 auto">

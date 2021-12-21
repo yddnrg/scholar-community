@@ -2,7 +2,7 @@
 <div>
     <el-container>
         <el-main>
-            <div class="icon-size"><i class="el-icon-location"></i>&nbsp;我的收藏</div>
+            <div class="icon-size" style="color:#fff"><i class="el-icon-location"></i>&nbsp;我的收藏</div>
             <div  style="position: relative;width: 1000px;height:650px;margin:0 auto">
               <div style="width:1000px;margin:0 auto;">
                 <el-table
