@@ -127,6 +127,7 @@
       </div>
     </div>
     <div class="search_set">
+      <span class="result">检索结果: {{ total_result }}条</span>
       排序:
       <div
         @click="set_order(1)"
@@ -173,7 +174,7 @@
             v-for="(author, index) in item.authors"
             :key="index"
             v-if="index < 3"
-            @click="watch_author(author.id)"
+            @click="watch_author(author.name)"
           >
             {{ author.name }} </span
           ><span class="date">{{ item.year }}年</span>
@@ -311,9 +312,36 @@ export default {
               picker.$emit("pick", [start, end]);
             },
           },
+          {
+            text: "最近两年",
+            onClick(picker) {
+              const end = new Date();
+              const start = new Date();
+              start.setTime(start.getTime() - 3600 * 1000 * 24 * 365 * 2);
+              picker.$emit("pick", [start, end]);
+            },
+          },
+          {
+            text: "最近五年",
+            onClick(picker) {
+              const end = new Date();
+              const start = new Date();
+              start.setTime(start.getTime() - 3600 * 1000 * 24 * 365 * 5);
+              picker.$emit("pick", [start, end]);
+            },
+          },
+          {
+            text: "最近十年",
+            onClick(picker) {
+              const end = new Date();
+              const start = new Date();
+              start.setTime(start.getTime() - 3600 * 1000 * 24 * 365 * 10);
+              picker.$emit("pick", [start, end]);
+            },
+          },
         ],
       },
-      total_result: 1000,
+      total_result: 0,
       // page_show: [], //当前显示的条目
       search_result: [],
     };
@@ -429,7 +457,6 @@ export default {
       this.$http
         .post("/search", this.last_search)
         .then((res) => {
-          //TODO:返回状态判断
           // console.log(res);
           this.search_result = this.clone(res.data.result);
           this.total_result = res.data.amount;
@@ -541,8 +568,8 @@ export default {
       this.select = "keywords";
       this.search();
     },
-    watch_author(author_id) {
-      alert(author_id); //TODO
+    watch_author(author_name) {
+      alert(author_name); //TODO
     },
     collect(item) {
       //添加收藏
@@ -555,7 +582,7 @@ export default {
       for (var i = 0; i < item.authors.length; i++) {
         author_names.push(item.authors[i].name);
       }
-      var name = author_names.join(" ");
+      var name = author_names.join(",");
       var user_id = window.sessionStorage.getItem("user_id");
       this.$http
         .post("/Collections/addCollections", {
@@ -602,17 +629,7 @@ export default {
       return JSON.parse(JSON.stringify(obj));
     },
   },
-  computed: {
-    // page_show() {
-    //   return this.search_result.slice(
-    //     this.page_size * (this.current_page - 1),
-    //     this.page_size * this.current_page
-    //   );
-    // },
-    length() {
-      return this.search_result.length;
-    },
-  },
+  computed: {},
 };
 </script>
 
@@ -756,5 +773,11 @@ export default {
 }
 /deep/.el-icon-folder-add {
   padding-right: 4px;
+}
+.result {
+  font-size: 13px;
+  color: #666666;
+  margin-left: 50px;
+  float: left;
 }
 </style>

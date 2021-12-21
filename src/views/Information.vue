@@ -8,9 +8,11 @@
       <div class="button" @click="read">
         <i class="el-icon-reading"></i>查看原文
       </div>
-      <div class="button"><i class="el-icon-folder-add"></i>加入收藏</div>
+      <div class="button" @click="collect(information)">
+        <i class="el-icon-folder-add"></i>加入收藏
+      </div>
       <!-- <div class="button"><i class="el-icon-download"></i>下载</div> -->
-      <div class="button"><i class="el-icon-link"></i>分享</div>
+      <div class="button" @click="share"><i class="el-icon-link"></i>分享</div>
     </div>
     <div class="li">
       <span style="font-weight: 600" class="abstract">摘要: </span
@@ -33,6 +35,7 @@
         class="author"
         v-for="(author, index) in information.authors"
         :key="index"
+        @click="watch_author(author.name)"
         >{{ author.name }}</span
       >
     </div>
@@ -141,7 +144,44 @@ export default {
   methods: {
     read() {
       // const { href } = this.$router.resolve("/Passage/" + this.id);
-      window.open("http://" + this.information.url, "_blank");
+      if (
+        this.information.url === null ||
+        this.information.url === undefined ||
+        this.information.url === ""
+      ) {
+        alert("暂无该文献资源!");
+      } else window.open("http://" + this.information.url, "_blank");
+    },
+    collect(item) {
+      //添加收藏
+      // console.log(this.$store.state.isLogin);
+      if (this.$store.state.isLogin === false) {
+        this.$message.info("请先登录再收藏!");
+        return;
+      }
+      var author_names = [];
+      for (var i = 0; i < item.authors.length; i++) {
+        author_names.push(item.authors[i].name);
+      }
+      var name = author_names.join(",");
+      var user_id = window.sessionStorage.getItem("user_id");
+      this.$http
+        .post("/Collections/addCollections", {
+          user_id: user_id,
+          paper_id: item.id,
+          paper_name: item.title,
+          author: name,
+        })
+        .then((res) => {
+          if (res.data.success === "true") {
+            this.$message.success("收藏成功!");
+          } else {
+            this.$message.error(res.data.message);
+          }
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
     },
     claim_refer() {
       this.dialog = true;
@@ -151,67 +191,54 @@ export default {
       alert("1");
     },
     search(keyword) {
-      const { href } = this.$router.resolve(
-        "/Search/" + keyword + "/keywords/false"
-      );
-      window.open(href, "_blank");
+      // const { href } = this.$router.resolve({
+      //   name: "Search",
+      //   params: {
+      //     keyword: keyword,
+      //     isAdvance: false,
+      //     select: "keywords",
+      //   },
+      // });
+      // window.open(href, "_blank");
+      this.$router.push({
+        name: "Search",
+        params: { keyword: keyword, isAdvance: false, select: "keywords" },
+      });
+    },
+    share() {
+      var cInput = document.createElement("input");
+      cInput.value = "http://139.9.128.192:8081/Information/" + this.is;
+      document.body.appendChild(cInput);
+      cInput.select(); // 选取文本框内容
+      // 执行浏览器复制命令
+      // 复制命令会将当前选中的内容复制到剪切板中（这里就是创建的input标签）
+      // Input要在正常的编辑状态下原生复制方法才会生效
+      document.execCommand("copy");
+      this.$message({
+        type: "success",
+        message: "链接已复制到粘贴板!",
+      });
+      document.body.removeChild(cInput);
+    },
+    watch_author(name) {
+      //TODO:通过作者名查看门户
+    },
+    clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
     },
   },
   mounted() {
     var id = this.$route.params.id;
     this.id = id;
-    this.information = {
-      id: "53e9978ab7602d9701f47d0d",
-      title: "CT引导下腹腔神经丛毁损治疗顽固性腹部癌痛的护理",
-      content: null,
-      abst: "nullCT引导下腹腔神经丛毁损治疗顽固性腹部癌痛的护理CT引导下腹腔神经丛毁损治疗顽固性腹部癌痛的护理CT引导下腹腔神经丛毁损治疗顽固性腹部癌痛的护理CT引导下腹腔神经丛毁损治疗顽固性腹部癌痛的护理",
-      authors: [
-        {
-          id: "542cc87ddabfae4741522a8d",
-          name: "null",
-          org: null,
-        },
-        {
-          id: "542c0942dabfae2b4e1d22ab",
-          name: "null",
-          org: null,
-        },
-        {
-          id: "null",
-          name: "null",
-          org: null,
-        },
-        {
-          id: "542a9f89dabfae5346b02b33",
-          name: "null",
-          org: null,
-        },
-        {
-          id: "542c2674dabfae216e623478",
-          name: "null",
-          org: null,
-        },
-      ],
-      doc_type: null,
-      doi: "121d2212",
-      isbn: null,
-      issn: null,
-      issue: "08",
-      keywords: ["CT guided Neurolytic celiac plexus block Nursing"],
-      lang: "zh",
-      n_citation: 0,
-      page_end: "94",
-      page_start: "93",
-      pdf: null,
-      publisher: null,
-      url: "www.baidu.com",
-      venue: {
-        id: "5451a5b7e0cf0b02b5f3495c",
-        raw: "Journal of Nurses Training",
-      },
-      volume: null,
-      year: 2013,
-    };
+    this.$http
+      .post("/getById", { id: id })
+      .then((res) => {
+        this.information = this.clone(res.data.paper);
+      })
+      .catch((err) => {
+        this.$message.error("网络错误,请稍后再试!");
+      });
+    this.$http.post("/Browse/addBrowse", {});
   },
 };
 </script>

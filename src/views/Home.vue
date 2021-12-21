@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="main">
     <div class="header">
       <span class="title" @click="mainpage">学术成果交流平台</span>
       <span v-if="this.$store.state.isLogin === false" class="button_group"
@@ -86,6 +86,8 @@ export default {
   },
   created() {
     this.$store.commit("initLog"); //可以刷新恢复登录状态
+    var id = window.sessionStorage.getItem("user_id");
+    if (id < 0) this.$router.push("/Manage"); //是管理员,push到管理员界面
     this.user_avatar = window.sessionStorage.getItem("user_avatar");
     this.user_name = window.sessionStorage.getItem("user_name");
   },
@@ -93,6 +95,9 @@ export default {
 </script>
 
 <style lang="less" scoped>
+.main {
+  min-width: 1000px;
+}
 .header {
   background-color: rgba(247, 247, 247, 0.8);
   height: 60px;

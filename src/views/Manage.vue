@@ -209,6 +209,7 @@
         </el-tab-pane>
         <el-tab-pane label="门户审核">
           <div class="box">
+            <div class="remain">剩余审核数: {{ portal_num }}</div>
             <div class="h3">申请人</div>
             <div class="item">
               用户名:
@@ -241,19 +242,19 @@
                 @click="check_portal(false)"
                 >拒绝</el-button
               >
-              <!-- <el-button
+              <el-button
                 style="width: 110px; margin: 0 30px"
                 type="primary"
-                :disabled="!btn_portal_next"
                 :loading="portal_loading"
                 @click="next_portal"
                 >下一个</el-button
-              > -->
+              >
             </div>
           </div>
         </el-tab-pane>
         <el-tab-pane label="认领文献">
           <div class="box">
+            <div class="remain">剩余审核数: {{ refer_num }}</div>
             <div class="h3">申请人</div>
             <div class="item">
               用户名:
@@ -315,14 +316,13 @@
                 @click="check_claim(false)"
                 >拒绝</el-button
               >
-              <!-- <el-button
+              <el-button
                 style="width: 110px; margin: 0 30px"
                 type="primary"
-                :disabled="!btn_claim_next"
                 :loading="claim_loading"
                 @click="next_claim"
                 >下一个</el-button
-              > -->
+              >
             </div>
           </div>
         </el-tab-pane>
@@ -357,17 +357,9 @@ export default {
       ],
       user_list: [],
       refer_list: [],
-      portal: {
-        apply_id: "",
-        user_name: "sjflsd",
-        real_name: "xbmk",
-        user_id: "478454",
-        user_identity: "大学生",
-        user_unit: "xx大学",
-        user_introduction: "单方龙卷风岭东街飞来寺啃囧等",
-        image:
-          "https://fuss10.elemecdn.com/8/27/f01c15bb73e1ef3793e64e6b7bbccjpeg.jpeg", //证明图片
-      },
+      portal_num: 0, //剩余门户审核数
+      portal: {},
+      refer_num: 0, //剩余文献审核数
       claim_refer: {
         user_name: "认领人",
         real_name: "姓名",
@@ -384,13 +376,11 @@ export default {
         ],
       },
       claim_loading: false,
-      btn_claim_reject: true,
-      btn_claim_pass: true,
-      btn_claim_next: false,
+      btn_claim_reject: false,
+      btn_claim_pass: false,
       portal_loading: false,
-      btn_portal_reject: true,
-      btn_portal_pass: true,
-      btn_portal_next: false,
+      btn_portal_reject: false,
+      btn_portal_pass: false,
     };
   },
   mounted() {
@@ -484,7 +474,6 @@ export default {
       //审核申请门户
       this.btn_portal_reject = false;
       this.btn_portal_pass = false;
-      this.btn_portal_next = true;
       if (isPass) {
         //通过
         this.$http
@@ -501,7 +490,7 @@ export default {
           .then((res) => {
             if (res.data.success === "true") {
               this.$message.success("提交成功!");
-              this.next_portal();
+              // this.next_portal();
             } else {
               this.$message.error(res.data.message);
             }
@@ -517,7 +506,7 @@ export default {
           .then((res) => {
             if (res.data.success === "true") {
               this.$message.success("提交成功!");
-              this.next_portal();
+              // this.next_portal();
             } else {
               this.$message.error(res.data.message);
             }
@@ -528,11 +517,10 @@ export default {
       //审核认领文献
       this.btn_claim_reject = false;
       this.btn_claim_pass = false;
-      this.btn_claim_next = true;
       if (isPass) {
       }
 
-      this.next_claim();
+      // this.next_claim();
     },
     next_portal() {
       //请求下一个门户申请
@@ -541,6 +529,7 @@ export default {
       this.$http
         .post("/getApplyResearchPortal", { session_id: session_id })
         .then((res) => {
+          console.log(res);
           if (res.data.success === "true") {
             this.portal.user_id = res.data.user_id;
             this.portal.apply_id = res.data.apply_id;
@@ -550,12 +539,11 @@ export default {
             this.portal.real_name = res.data.research_name;
             this.portal.image = res.data.avatar;
             this.$message.success(res.data.message);
+            this.btn_portal_reject = true;
+            this.btn_portal_pass = true;
           } else {
             this.$message(res.data.message);
           }
-          this.btn_portal_reject = true;
-          this.btn_portal_pass = true;
-          this.btn_portal_next = false;
           this.portal_loading = false;
         })
         .catch((err) => {
@@ -567,7 +555,6 @@ export default {
 
       this.btn_claim_reject = true;
       this.btn_claim_pass = true;
-      this.btn_claim_next = false;
       this.claim_loading = false;
     },
     change_user_page(page) {},
@@ -747,5 +734,11 @@ export default {
 .footer_btn {
   margin-top: 50px;
   text-align: center;
+}
+.remain {
+  font-size: 14px;
+  color: #666;
+  padding-top: 15px;
+  padding-bottom: 5px;
 }
 </style>
