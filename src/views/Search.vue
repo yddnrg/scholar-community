@@ -588,7 +588,7 @@ export default {
       this.search();
     },
     watch_author(author_name) {
-      alert(author_name); //TODO
+      alert(author_name); //TODO:跳转个人门户
     },
     collect(item) {
       //添加收藏

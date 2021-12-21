@@ -28,6 +28,7 @@
               >{{ user_name }}<i class="el-icon-arrow-down el-icon--right"></i
             ></span>
             <el-dropdown-menu slot="dropdown">
+              <el-dropdown-item command="person">个人中心</el-dropdown-item>
               <el-dropdown-item command="collect">我的收藏</el-dropdown-item>
               <el-dropdown-item command="history">浏览记录</el-dropdown-item>
               <!-- <el-dropdown-item command="verify">验证邮箱</el-dropdown-item> -->
@@ -46,7 +47,7 @@ export default {
   data() {
     return {
       user_avatar: "",
-      user_name: "abc123",
+      user_name: "",
     };
   },
   methods: {
@@ -76,21 +77,23 @@ export default {
         });
     },
     collect() {
-      alert("collect");
+      this.$router.push("/Collect");
     },
     history() {
-      alert("history");
+      this.$router.push("/History");
     },
     search() {
       this.$router.push("/Search");
     },
     personal() {
       alert("personal");
+      //TODO:跳转自己的个人门户
     },
     handleCommand(command) {
       if (command === "logout") this.logout();
       if (command === "collect") this.collect();
       if (command === "history") this.history();
+      if (command === "person") this.personal();
     },
   },
   created() {
