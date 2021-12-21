@@ -227,8 +227,12 @@ export default {
 .left {
   // position: absolute;
   display: inline-block;
-  width: 550px;
+  width: 39%;
   padding: 20px 35px;
+  margin-right: 20px;
+  background-color: #fff;
+  box-shadow: 0 0 6px rgba(207, 216, 221, 0.63),
+    0 4px 6px rgba(207, 216, 221, 0.63);
   // top: 180px; /* 距离上面的像素 */
   // left: 0px;
   // bottom: 0px;
@@ -237,8 +241,11 @@ export default {
 
 .right {
   display: inline-block;
-  width: 550px;
+  width: 39%;
   padding: 20px 35px;
+  background-color: #fff;
+  box-shadow: 0 0 6px rgba(207, 216, 221, 0.63),
+    0 4px 6px rgba(207, 216, 221, 0.63);
   // // position: absolute;
   // top: 180px;
   // left: 700px;
@@ -281,9 +288,9 @@ export default {
   margin: 10px;
   padding: 15px 25px;
   height: 150px;
-  width: 300px;
+  width: 27%;
   color: #333333;
-  vertical-align: center;
+  vertical-align: top;
   // background-color: red;
   box-shadow: 0 0 6px rgba(207, 216, 221, 0.63),
     0 4px 6px rgba(207, 216, 221, 0.63);

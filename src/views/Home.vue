@@ -105,7 +105,7 @@ export default {
 
 <style lang="less" scoped>
 .main {
-  min-width: 1000px;
+  min-width: 1500px;
   background-image: url("../assets/imgs/back.png");
 }
 .header {
@@ -115,6 +115,8 @@ export default {
   position: sticky;
   top: 0;
   z-index: 10;
+  box-shadow: 0 0 6px rgba(207, 216, 221, 0.63),
+    0 4px 6px rgba(207, 216, 221, 0.63);
   // vertical-align: center;
 }
 .title {
@@ -145,11 +147,11 @@ export default {
 }
 .item {
   position: absolute;
-  left: 965px;
+  left: 64%;
 }
 .button_group {
   position: absolute;
-  right: 25px;
+  right: 3%;
   margin-right: 30px;
 }
 .btn {
@@ -161,7 +163,7 @@ export default {
   height: 60px;
   line-height: 60px;
   position: absolute;
-  right: 55px;
+  right: 3%;
 }
 .ava {
   position: absolute;

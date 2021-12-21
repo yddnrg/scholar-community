@@ -654,7 +654,7 @@ export default {
 
 <style lang="less" scoped>
 .whole {
-  width: 65%;
+  width: 75%;
   height: 100%;
   margin: 0 auto;
   background-color: #ffffff;
@@ -666,7 +666,7 @@ export default {
 .search_box {
   // background-color: blue;
   height: 60px;
-  width: 80%;
+  width: 70%;
   margin: 0px auto;
   padding-top: 45px;
   padding-bottom: 20px;
