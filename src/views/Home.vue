@@ -1,6 +1,9 @@
 <template>
   <div class="main">
     <div class="header">
+      <span class="icon"
+        ><el-image :src="icon" style="width: 50px; margin-top: 8%"></el-image
+      ></span>
       <span class="title" @click="mainpage">学术成果交流平台</span>
       <span v-if="this.$store.state.isLogin === false" class="button_group"
         ><el-button @click="login" class="btn">登录</el-button
@@ -48,6 +51,7 @@ export default {
     return {
       user_avatar: "",
       user_name: "",
+      icon: require("../assets/imgs/icon.png"),
     };
   },
   methods: {
@@ -120,7 +124,7 @@ export default {
   z-index: 10;
   box-shadow: 0 0 6px rgba(207, 216, 221, 0.63),
     0 4px 6px rgba(207, 216, 221, 0.63);
-  // vertical-align: center;
+  vertical-align: top;
 }
 .title {
   font-family: "Microsoft YaHei";
@@ -129,10 +133,17 @@ export default {
   font-weight: 600;
   display: inline-block;
   height: 100%;
-  margin-left: 25px;
+  position: absolute;
+  left: 6%;
   line-height: 60px;
   user-select: none;
   cursor: pointer;
+}
+.icon {
+  display: inline-block;
+  height: 100%;
+  width: 60px;
+  margin-left: 30px;
 }
 .menu {
   font-size: 16px;

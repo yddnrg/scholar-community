@@ -9,9 +9,21 @@
         <el-tab-pane label="用户管理">
           <div class="search_input">
             <el-input
-              placeholder="请输入需要检索的用户姓名或ID..."
+              placeholder="请输入需要检索的用户信息..."
               v-model="s_user"
             >
+              <el-select
+                v-model="user_select"
+                slot="prepend"
+                placeholder="检索类别"
+                style="width: 100px"
+                ><el-option
+                  v-for="(item, index) in user_options"
+                  :key="index"
+                  :label="item.label"
+                  :value="item.value"
+                ></el-option
+              ></el-select>
               <el-button
                 slot="append"
                 icon="el-icon-search"
@@ -27,39 +39,37 @@
                 prop="user_name"
                 label="用户名"
               ></el-table-column>
-              <el-table-column
+              <!-- <el-table-column
                 prop="user_email"
                 label="用户邮箱"
-              ></el-table-column>
+              ></el-table-column> -->
               <el-table-column prop="user_state" label="封禁状态"
                 ><template slot-scope="scope">
-                  <span
-                    v-if="scope.row.user_state === false"
-                    style="color: #409eff"
+                  <span v-if="scope.row.user_state === 0" style="color: #409eff"
                     >未封禁</span
                   >
-                  <span v-if="scope.row.user_state === true" style="color: red"
+                  <span v-if="scope.row.user_state === 1" style="color: red"
                     >已封禁</span
                   >
                 </template>
               </el-table-column>
               <el-table-column prop="user_state" label="操作"
                 ><template slot-scope="scope">
-                  <el-button
+                  <!-- <el-button
                     type="primary"
                     @click="watch_user(scope.row.user_id)"
                     >查看</el-button
-                  >
+                  > -->
                   <el-button
-                    v-if="scope.row.user_state === false"
+                    v-if="scope.row.user_state === 0"
                     type="danger"
-                    @click="ban_user(scope.row.user_id)"
+                    @click="ban_user(scope.row)"
                     >封禁</el-button
                   >
                   <el-button
-                    v-if="scope.row.user_state === true"
+                    v-if="scope.row.user_state === 1"
                     type="success"
-                    @click="unban_user(scope.row.user_id)"
+                    @click="unban_user(scope.row)"
                     >解封</el-button
                   >
                 </template>
@@ -104,6 +114,7 @@
             ></el-input>
           </div>
           <div class="search_set">
+            <span class="result">检索结果: {{ refer_num }}条</span>
             排序:
             <div
               @click="set_order(1)"
@@ -202,21 +213,20 @@
                 @current-change="change_refer_page"
                 @size-change="change_refer_page"
               >
-                <!-- 这里的total和上面的都要后端传全部总的 -->
               </el-pagination>
             </div>
           </div>
         </el-tab-pane>
-        <el-tab-pane label="门户审核">
+        <el-tab-pane label="认领门户审核">
           <div class="box">
             <div class="remain">剩余审核数: {{ portal_num }}</div>
             <div class="h3">申请人</div>
-            <div class="item">
+            <!-- <div class="item">
               用户名:
               <span class="user_name" @click="watch_user(portal.user_id)">{{
                 portal.user_name
               }}</span>
-            </div>
+            </div> -->
             <div class="item">用户姓名: {{ portal.real_name }}</div>
             <div class="item">
               用户ID: <span>{{ portal.user_id }}</span>
@@ -226,7 +236,10 @@
             <div class="item">个人简介: {{ portal.user_introduction }}</div>
             <div class="h3">证明材料</div>
             <div class="item">
-              <el-image :src="portal.image"></el-image>
+              <!-- <el-image :src="portal.image"></el-image> -->
+              <el-button type="text" @click="download(portal.image)"
+                >点击查看附件</el-button
+              >
             </div>
             <div class="footer_btn">
               <el-button
@@ -252,18 +265,18 @@
             </div>
           </div>
         </el-tab-pane>
-        <el-tab-pane label="认领文献">
+        <el-tab-pane label="认领文献审核">
           <div class="box">
             <div class="remain">剩余审核数: {{ refer_num }}</div>
             <div class="h3">申请人</div>
-            <div class="item">
+            <!-- <div class="item">
               用户名:
               <span
                 class="user_name"
                 @click="watch_user(claim_refer.user_id)"
                 >{{ claim_refer.user_name }}</span
               >
-            </div>
+            </div> -->
             <div class="item">用户姓名: {{ claim_refer.real_name }}</div>
             <div class="item">
               用户ID: <span>{{ claim_refer.user_id }}</span>
@@ -302,6 +315,13 @@
             <div class="item">
               摘要: <span>{{ claim_refer.refer_abstract }}</span>
             </div>
+            <div class="h3">证明材料</div>
+            <div class="item">
+              <!-- <el-image :src="portal.image"></el-image> -->
+              <el-button type="text" @click="download(claim_refer.image)"
+                >点击查看附件</el-button
+              >
+            </div>
             <div class="footer_btn">
               <el-button
                 style="width: 110px; margin: 0 30px"
@@ -326,6 +346,70 @@
             </div>
           </div>
         </el-tab-pane>
+        <el-tab-pane label="上传文献审核">
+          <div class="box">
+            <div class="remain">剩余审核数: {{ upload_num }}</div>
+            <div class="h3">申请人</div>
+            <div class="item">用户姓名: {{ upload.user_name }}</div>
+            <div class="item">
+              用户ID: <span>{{ upload.user_id }}</span>
+            </div>
+            <div class="h3">认领文献</div>
+            <div class="item">
+              文献标题:
+              <span> {{ upload.refer_title }}</span>
+            </div>
+            <div class="item">
+              关键字:
+              <span
+                class="keyword"
+                v-for="(item, index) in upload.refer_keywords"
+                :key="index"
+                >{{ item }}</span
+              >
+            </div>
+            <div class="item">
+              作者:
+              <span
+                class="keyword"
+                v-for="(item, index) in upload.refer_authors"
+                :key="index"
+                >{{ item.name }}</span
+              >
+            </div>
+            <div class="item">
+              摘要: <span>{{ upload.refer_abstract }}</span>
+            </div>
+            <div class="item">
+              文献原文:
+              <el-button type="text" @click="download(upload.url)"
+                >点击查看附件</el-button
+              >
+            </div>
+            <div class="footer_btn">
+              <el-button
+                style="width: 110px; margin: 0 30px"
+                type="success"
+                :disabled="!btn_upload_pass"
+                @click="check_upload(true)"
+                >通过</el-button
+              ><el-button
+                style="width: 110px; margin: 0 30px"
+                type="warning"
+                :disabled="!btn_upload_reject"
+                @click="check_upload(false)"
+                >拒绝</el-button
+              >
+              <el-button
+                style="width: 110px; margin: 0 30px"
+                type="primary"
+                :loading="upload_loading"
+                @click="next_upload"
+                >下一个</el-button
+              >
+            </div>
+          </div>
+        </el-tab-pane>
       </el-tabs>
     </div>
   </div>
@@ -337,17 +421,19 @@ export default {
   data() {
     return {
       session_id: "",
-      s_user: "",
-      user_num: 10,
-      order: 1,
-      select: "title",
-      s_refer: "",
-      refer_num: 0,
-      current_user_page: 1,
-      current_refer_page: 1,
-      user_page_size: 10,
-      refer_page_size: 10,
+      s_user: "", //搜索用户关键字
+      user_select: "1", //搜索用户的类别id or name
+      user_num: 10, //结果数量
+      order: 1, //搜索文献排序
+      select: "title", //搜索文献类别
+      s_refer: "", //搜索文献关键字
+      refer_num: 0, //文献结果数量
+      current_user_page: 1, //用户搜索当前页
+      current_refer_page: 1, //文献搜索当前页
+      user_page_size: 10, //用户搜索条数
+      refer_page_size: 10, //文献搜索条数
       refer_options: [
+        //文献类别
         { value: "title", label: "篇名" },
         { value: "keywords", label: "关键词" },
         { value: "authors", label: "作者" },
@@ -355,12 +441,18 @@ export default {
         { value: "abst", label: "摘要" },
         { value: "doi", label: "DOI" },
       ],
-      user_list: [],
-      refer_list: [],
+      user_options: [
+        //用户搜索类别
+        { value: "1", label: "用户名" },
+        { value: "2", label: "用户ID" },
+      ],
+      user_list: [], //搜索用户结果
+      refer_list: [], //搜索文献结果
       portal_num: 0, //剩余门户审核数
-      portal: {},
+      portal: {}, //认领门户审核信息表单
       refer_num: 0, //剩余文献审核数
       claim_refer: {
+        //认领文献审核信息表单
         user_name: "认领人",
         real_name: "姓名",
         user_id: 45465,
@@ -375,12 +467,21 @@ export default {
           { name: "作者75", aid: 7755495 },
         ],
       },
+      upload_num: 0,
+      upload: {
+        //上传文献审核表单
+        user_id: "",
+        user_name: "",
+      },
       claim_loading: false,
       btn_claim_reject: false,
       btn_claim_pass: false,
       portal_loading: false,
       btn_portal_reject: false,
       btn_portal_pass: false,
+      upload_loading: false,
+      btn_upload_reject: false,
+      btn_upload_pass: false,
     };
   },
   mounted() {
@@ -392,6 +493,7 @@ export default {
     } else {
       this.next_portal();
       this.next_claim();
+      this.next_upload();
     }
   },
   methods: {
@@ -431,7 +533,57 @@ export default {
       };
       return cond;
     },
-    search_user() {},
+    search_user() {
+      if (this.s_user === "") {
+        this.$message.info("请输入要搜索的关键词!");
+        return;
+      }
+      if (this.user_select == 1) {
+        this.$http
+          .post("/searchUserByName", {
+            session_id: this.session_id,
+            user_nick_name: this.s_user,
+          })
+          .then((res) => {
+            if (res.data.success === "true") {
+              this.user_list = [];
+              var user = {
+                user_id: res.data.user_id,
+                user_name: res.data.user_nick_name,
+                user_state: res.data.user_is_baned,
+              };
+              this.user_list.push(user);
+            } else {
+              this.$message.info(res.data.message);
+            }
+          });
+      } else {
+        var i = new Number(this.s_user);
+        // console.log(i);
+        if (window.isNaN(i)) {
+          this.$message.info("检索用户ID只接受整数!");
+          return;
+        }
+        this.$http
+          .post("/searchUserById", {
+            session_id: this.session_id,
+            user_id: i,
+          })
+          .then((res) => {
+            if (res.data.success === "true") {
+              this.user_list = [];
+              var user = {
+                user_id: res.data.user_id,
+                user_name: res.data.user_nick_name,
+                user_state: res.data.user_is_baned,
+              };
+              this.user_list.push(user);
+            } else {
+              this.$message.info(res.data.message);
+            }
+          });
+      }
+    },
     search_refer() {
       // console.log(this.select);
       // console.log(this.date_range);
@@ -454,14 +606,43 @@ export default {
           this.$message.error("网络错误,请稍后再试!");
         });
     },
-    ban_user(aid) {
-      alert(aid);
+    ban_user(user) {
+      this.$http
+        .post("/banUser", {
+          session_id: this.session_id,
+          user_id: user.user_id,
+        })
+        .then((res) => {
+          if (res.data.success === "true") {
+            user.user_state = 1;
+          } else {
+            this.$message.info(res.data.message);
+          }
+        });
     },
-    unban_user(aid) {
-      alert(aid);
+    unban_user(user) {
+      this.$http
+        .post("/unBanUser", {
+          session_id: this.session_id,
+          user_id: user.user_id,
+        })
+        .then((res) => {
+          if (res.data.success === "true") {
+            user.user_state = 0;
+          } else {
+            this.$message.info(res.data.message);
+          }
+        });
     },
     delete_refer(pid) {
-      alert(pid);
+      this.$http
+        .post("/deletepaper", { paperId: pid })
+        .then((res) => {
+          this.$message.success("删除成功!");
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
     },
     watch_user(aid) {
       alert(aid);
@@ -518,9 +699,23 @@ export default {
       this.btn_claim_reject = false;
       this.btn_claim_pass = false;
       if (isPass) {
+      } else {
+        //TODO
       }
 
       // this.next_claim();
+    },
+    check_upload(isPass) {
+      this.btn_upload_reject = false;
+      this.btn_upload_pass = false;
+      if (isPass) {
+        this.$http.post("/addpaper", {}).then((res) => {
+          //添加成功
+          //TODO
+        });
+      } else {
+        //TODO
+      }
     },
     next_portal() {
       //请求下一个门户申请
@@ -529,7 +724,7 @@ export default {
       this.$http
         .post("/getApplyResearchPortal", { session_id: session_id })
         .then((res) => {
-          console.log(res);
+          // console.log(res);
           if (res.data.success === "true") {
             this.portal.user_id = res.data.user_id;
             this.portal.apply_id = res.data.apply_id;
@@ -538,6 +733,7 @@ export default {
             this.portal.user_introduction = res.data.description;
             this.portal.real_name = res.data.research_name;
             this.portal.image = res.data.avatar;
+            this.portal_num = res.data.num;
             this.$message.success(res.data.message);
             this.btn_portal_reject = true;
             this.btn_portal_pass = true;
@@ -552,10 +748,13 @@ export default {
     },
     next_claim() {
       this.claim_loading = true;
-
+      //TODO
       this.btn_claim_reject = true;
       this.btn_claim_pass = true;
       this.claim_loading = false;
+    },
+    next_upload() {
+      //TODO
     },
     change_user_page(page) {},
     change_refer_page(page) {
@@ -570,6 +769,10 @@ export default {
       //>>>>>>>>>>>>>>>
       //需要重新获取
       this.search_refer();
+    },
+    download(url) {
+      // const { href } = this.$router.resolve({ path: url });
+      window.open("http://139.9.128.192:8081/" + url, "_blank");
     },
     clone(obj) {
       return JSON.parse(JSON.stringify(obj));
@@ -740,5 +943,11 @@ export default {
   color: #666;
   padding-top: 15px;
   padding-bottom: 5px;
+}
+.result {
+  font-size: 13px;
+  color: #666666;
+  margin-left: 50px;
+  float: left;
 }
 </style>
