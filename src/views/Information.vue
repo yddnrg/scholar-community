@@ -298,9 +298,10 @@ export default {
     addBrowse(item) {
       //添加浏览信息
       var author_names = [];
-      for (var i = 0; i < item.authors.length; i++) {
-        author_names.push(item.authors[i].name);
-      }
+      if (item.authors !== null)
+        for (var i = 0; i < item.authors.length; i++) {
+          author_names.push(item.authors[i].name);
+        }
       var name = author_names.join(",");
       var user_id = window.sessionStorage.getItem("user_id");
       user_id = new Number(user_id);

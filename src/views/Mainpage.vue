@@ -251,7 +251,7 @@ export default {
   // position: absolute;
   vertical-align: top;
   display: inline-block;
-  width: 39%;
+  width: 40.5%;
   padding: 20px 35px;
   margin-right: 20px;
   background-color: #fff;
@@ -266,7 +266,7 @@ export default {
 .right {
   vertical-align: top;
   display: inline-block;
-  width: 39%;
+  width: 40.5%;
   padding: 20px 35px;
   background-color: #fff;
   box-shadow: 0 0 6px rgba(207, 216, 221, 0.63),
@@ -292,7 +292,7 @@ export default {
 .main {
   margin: 0 auto;
   min-height: 650px;
-  width: 85%;
+  // width: 85%;
   background-color: #ffffff;
   box-shadow: 0 0 6px rgba(207, 216, 221, 0.63),
     0 4px 6px rgba(207, 216, 221, 0.63);

@@ -331,7 +331,7 @@
           </div>
         </el-tab-pane> -->
         <el-tab-pane label="上传文献审核">
-          <div class="box" v-if="Object.keys(upload.refer).length === 0">
+          <div class="box">
             <div class="remain">剩余审核数: {{ upload_num }}</div>
             <div class="h3">申请人</div>
             <!-- <div class="item">用户姓名: {{ upload.user_name }}</div> -->
@@ -370,7 +370,7 @@
             <div class="item">
               发表时间:<span>{{ upload.refer.year }}</span>
             </div>
-            <div class="item">
+            <div class="item" v-if="Object.keys(upload.refer).length !== 0">
               期刊:<span>{{ upload.refer.venue.raw }}</span>
             </div>
             <div class="item">
@@ -821,7 +821,7 @@ export default {
             this.btn_upload_pass = true;
           } else {
             this.$message.info(res.data.message);
-            this.refer_num = 0;
+            this.upload_num = 0;
           }
           this.upload_loading = false;
         });
