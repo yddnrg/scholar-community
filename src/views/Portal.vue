@@ -255,6 +255,7 @@ export default {
     this.userid = sessionStorage.getItem("user_id");
     this.authorid = sessionStorage.getItem("author_id");
     this.portalid = sessionStorage.getItem("portal_id");
+
     //根据门户id获取信息
     //基本信息
     // this.portalid=1;
@@ -270,8 +271,7 @@ export default {
           this.introduction = res.data.research_portal.description;
           this.papertotal = res.data.research_portal.paper_number;
           this.userid = res.data.research_portal.users_id;
-          this.imgurl =
-            "http://139.9.128.192:8081/" + res.data.avatar.users_avatar_url;
+          this.imgurl = "http://139.9.128.192:8081/" + res.data.avatar;
         }
       })
       .catch((err) => {
@@ -308,12 +308,12 @@ export default {
 
     //根据portalid要paperForm
     //根据浏览器存的，判断是否本人
-    // var a=sessionStorage.getItem("ifmyself");
-    // if(a=="1"){
-    //   this.ifmyself=true;
-    // }else{
-    //   this.ifmyself=false;
-    // }
+    var a = sessionStorage.getItem("ifmyself");
+    if (a == "1") {
+      this.ifmyself = true;
+    } else {
+      this.ifmyself = false;
+    }
     //初始化论文列表
     // var b=this.paperForm.length;
     // alert(b);

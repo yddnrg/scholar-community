@@ -105,7 +105,12 @@ export default {
   created() {
     //1.先把浏览器里存的信息填进数据
     this.userid = sessionStorage.getItem("user_id");
-
+    var a = sessionStorage.getItem("ifmyself");
+    if (a == "1") {
+      this.ifmyself = true;
+    } else {
+      this.ifmyself = false;
+    }
     //看是否是本人
     // var a=sessionStorage.getItem("ifmyself");
     // if(a=="1"){
@@ -178,6 +183,7 @@ export default {
       this.dialog = false;
       //更改ifapply，表示申请过
       this.ifapply = true;
+      this.ifmyself = false;
     },
     handleRemove(file, fileList) {
       console.log(file, fileList);
