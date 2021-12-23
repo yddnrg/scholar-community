@@ -104,7 +104,6 @@ export default {
       this.$router.push("/Search");
     },
     personal() {
-      alert("personal");
       //TODO:跳转自己的个人门户
       var a = sessionStorage.getItem("portal_id");
       if (a == "") {
