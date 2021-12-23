@@ -10,7 +10,6 @@
               @open="handleOpen"
               @close="handleClose"
             >
-              
             </el-menu>
           </el-col>
         </el-row>
@@ -81,21 +80,12 @@
               <div>
                 <el-upload
                   class="upload-demo"
-                  ref="upload"
-                  action="https://jsonplaceholder.typicode.com/posts/"
+                  action="string"
+                  :http-request="uploadFile"
                   :limit="1"
-                  :on-preview="handlePreview"
-                  :on-remove="handleRemove"
-                  :file-list="fileList"
-                  :auto-upload="false"
+                  :show-file-list="false"
                 >
-                  <el-tag type="success">请选择您的证明材料文件</el-tag>
-                  <el-button slot="trigger" size="small" type="primary"
-                    >选取文件</el-button
-                  >
-                  <div slot="tip" class="el-upload__tip">
-                    只能上传一个jpg/png文件，且不超过500kb
-                  </div>
+                  <el-button size="small" type="primary">上传头像</el-button>
                 </el-upload>
               </div>
             </div>
@@ -109,8 +99,8 @@
     </el-main>
   </el-container>
 </template>
-  
-  <script>
+
+<script>
 export default {
   created() {
     //1.先把浏览器里存的信息填进数据
@@ -142,7 +132,7 @@ export default {
       },
       dialog: false,
       ifapply: false, //是否申请过
-      fileList: [],
+      file1: "",
     };
   },
   methods: {
@@ -158,24 +148,32 @@ export default {
     },
     submitapply() {
       //把表单提交到后端
+      var sid = sessionStorage.getItem("session_id").toString();
+      var uid = parseInt(sessionStorage.getItem("user_id"));
+
+      const formData = new FormData();
+      formData.set("research_name", this.applyForm.name);
+      formData.set("research_description", this.applyForm.introduction);
+      formData.set("user_id", uid);
+      formData.set("research_org", this.applyForm.school);
+      formData.set("research_position", this.applyForm.identity);
+      formData.set("avatar", this.file1.file);
+      formData.set("session_id", sid);
+
       this.$http
-        .post("/user/applyResearchPortal", {
-          research_name: this.applyForm.name,
-          research_description: this.applyForm.introduction,
-          user_id: this.userid,
-          research_org: this.applyForm.school,
-          research_position: this.applyForm.identity,
+        .post("/user/applyResearchPortal", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
         })
         .then((res) => {
           if (res.data.success === "true") {
+            this.$message.success("提交成功!");
+          } else {
             this.$message.success(res.data.message);
           }
         })
         .catch((err) => {
           this.$message.error("网络错误,请稍后再试!");
         });
-      //提交图片
-      this.$refs.upload.submit();
       //关掉dialog
       this.dialog = false;
       //更改ifapply，表示申请过
@@ -187,18 +185,21 @@ export default {
     handlePreview(file) {
       console.log(file);
     },
+    uploadFile(params) {
+      this.file1 = params;
+    },
   },
 };
 </script>
-  
-  <style>
+
+<style>
 .background {
   background-image: url("../assets/imgs/blkp.jpg");
   background-repeat: no-repeat;
   height: 500px;
   background-position: right bottom;
   position: relative;
-  background-color: rgba(255,255,255,1);
+  background-color: rgba(255, 255, 255, 1);
 }
 .el-main {
   background-color: white;
@@ -207,4 +208,3 @@ export default {
   background-color: white;
 }
 </style>
-  
