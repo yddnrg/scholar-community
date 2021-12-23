@@ -105,16 +105,31 @@ export default {
     },
     personal() {
       //TODO:跳转自己的个人门户
-      var a = sessionStorage.getItem("portal_id");
-      if (a == "") {
-        window.sessionStorage.setItem("ifmyself", 1);
-        const { href } = this.$router.resolve("/BlankPortal");
-        window.open(href, "_blank");
-      } else {
-        window.sessionStorage.setItem("ifmyself", 1);
-        const { href } = this.$router.resolve("/Portal");
-        window.open(href, "_blank");
-      }
+      var n = sessionStorage.getItem("user_name");
+      var p = sessionStorage.getItem("user_password");
+      var a;
+      this.$http
+        .post("/user/login", {
+          user_nick_name: n,
+          user_password: p,
+        })
+        .then((res) => {
+          if (res.data.success === "true") {
+            a = res.data.research_portal_id;
+            if (a == "-1") {
+              window.sessionStorage.setItem("ifmyself", 1);
+              const { href } = this.$router.resolve("/BlankPortal");
+              window.open(href, "_blank");
+            } else {
+              window.sessionStorage.setItem("ifmyself", 1);
+              const { href } = this.$router.resolve("/Portal");
+              window.open(href, "_blank");
+            }
+          }
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
     },
     handleCommand(command) {
       if (command === "logout") this.logout();
