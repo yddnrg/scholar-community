@@ -17,15 +17,15 @@
         >
           <div style="width: 1000px; margin: 0 auto">
             <el-table
-              :data="currentpaper"
+              :data="paperForm"
               height="460"
               style="width: 100%"
               :row-style="{ height: '40px' }"
               :cell-style="{ padding: '0px' }"
             >
-              <el-table-column prop="visittime" label="查看时间" width="200">
+              <el-table-column prop="time" label="查看时间" width="200">
               </el-table-column>
-              <el-table-column prop="papername" label="文献标题" width="600">
+              <el-table-column prop="paper_name" label="文献标题" width="600">
               </el-table-column>
               <el-table-column label="操作" width="200">
                 <template slot-scope="scope">
@@ -135,9 +135,10 @@ export default {
           session_id: this.session_id,
         })
         .then((res) => {
-          console.log(res);
+          //console.log(res);
           this.paperForm = this.clone(res.data.browseList);
-          this.total_result = this.paperForm.length;
+          console.log(this.paperForm);
+          this.total_result = res.data.num;
         })
         .catch((err) => {
           this.$message.error("网络错误");
