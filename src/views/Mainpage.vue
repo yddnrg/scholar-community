@@ -229,6 +229,7 @@ export default {
 
 <style lang="less" scoped>
 .whole {
+  width: 80%;
   height: 100%;
   margin: 0 auto;
   font-family: "Microsoft YaHei";

@@ -817,6 +817,7 @@ export default {
             this.upload.url = res.data.avatar;
             this.upload.apply_id = res.data.apply_id;
             this.$message.success("获取到新的上传文献审核!");
+            console.log(this.upload);
             this.btn_upload_reject = true;
             this.btn_upload_pass = true;
           } else {

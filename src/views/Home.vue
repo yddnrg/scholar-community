@@ -156,6 +156,7 @@ export default {
 .main {
   min-width: 1500px;
   background-image: url("../assets/imgs/back.png");
+  // background-repeat: repeat-y;
 }
 .header {
   background-color: rgb(255, 255, 255);
