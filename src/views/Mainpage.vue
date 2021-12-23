@@ -178,6 +178,7 @@ export default {
       console.log(aid);
       const { href } = this.$router.resolve("/Portal/" + aid);
       window.open(href, "_blank");
+      //根据姓名获取门户
     },
     search(isAdvance) {
       if (this.searchkeywords === "" && !isAdvance) {
