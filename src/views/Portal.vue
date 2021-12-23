@@ -188,8 +188,6 @@
             background
             layout="prev, pager, next"
             :total="papertotal"
-            pager-count="5"
-            page-sizes="10"
             :current-page="currentpage"
             @current-change="changepage"
           >

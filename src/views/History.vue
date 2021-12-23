@@ -53,13 +53,10 @@
           >
             <el-pagination
               background
-              layout="prev, pager, next,sizes"
+              layout="prev, pager, next"
               :current-page.sync="current_page"
-              :page-size.sync="papertotal"
-              :page-sizes="[5, 10, 20, 40]"
               :total="total_result"
               @current-change="change_page"
-              @size-change="change_size"
             >
             </el-pagination>
           </div>
@@ -139,6 +136,7 @@ export default {
           this.paperForm = this.clone(res.data.browseList);
           console.log(this.paperForm);
           this.total_result = res.data.num;
+          console.log(this.total_result);
         })
         .catch((err) => {
           this.$message.error("网络错误");
@@ -147,9 +145,6 @@ export default {
     change_page(cur_page) {
       // console.log(cur_page);
       this.getBrowse();
-    },
-    change_size(cur_size) {
-      this.change_page();
     },
   },
 };
