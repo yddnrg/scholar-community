@@ -135,7 +135,7 @@
             </el-table-column>
             <el-table-column prop="papertime" label="发表时间" width="160">
             </el-table-column>
-            <el-table-column label="操作" width="200">
+            <el-table-column label="操作" width="160">
               <template slot-scope="scope">
                 <el-button
                   @click="turnpaper(scope.row)"
@@ -669,6 +669,11 @@ body {
 }
 
 .whole {
+  background-color: #ffffff;
+  font-family: "Microsoft YaHei";
+  min-width: 700px;
+  box-shadow: 0 0 6px rgba(207, 216, 221, 0.63),
+    0 4px 6px rgba(207, 216, 221, 0.63);
   width: 75%;
   margin: 0 auto;
   height: 1420px;
