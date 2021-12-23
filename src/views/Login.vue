@@ -228,7 +228,7 @@ export default {
               ); //储存name
               window.sessionStorage.setItem(
                 "user_password",
-                res.data.user_password
+                this.loginForm.password
               ); //储存psd
               window.sessionStorage.setItem("user_id", res.data.user_id); //储存id
               window.sessionStorage.setItem(
