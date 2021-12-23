@@ -185,18 +185,16 @@ export default {
         .then((res) => {
           if (res.data.success === "true") {
             pid = res.data.research_portal.research_portal_id;
-            if (pid == "") {
-              window.sessionStorage.setItem("author_id", aid);
-              window.sessionStorage.setItem("ifmyself", 0);
-              const { href } = this.$router.resolve("/BlankPortal");
-              window.open(href, "_blank");
-            } else {
-              window.sessionStorage.setItem("portal_id", pid);
-              window.sessionStorage.setItem("author_id", aid);
-              window.sessionStorage.setItem("ifmyself", 0);
-              const { href } = this.$router.resolve("/Portal");
-              window.open(href, "_blank");
-            }
+            window.sessionStorage.setItem("portal_id", pid);
+            window.sessionStorage.setItem("author_id", aid);
+            window.sessionStorage.setItem("ifmyself", 0);
+            const { href } = this.$router.resolve("/Portal");
+            window.open(href, "_blank");
+          } else {
+            window.sessionStorage.setItem("author_id", aid);
+            window.sessionStorage.setItem("ifmyself", 0);
+            const { href } = this.$router.resolve("/BlankPortal");
+            window.open(href, "_blank");
           }
         })
         .catch((err) => {

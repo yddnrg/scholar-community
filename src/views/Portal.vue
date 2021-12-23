@@ -202,6 +202,7 @@ export default {
     this.userid = sessionStorage.getItem("user_id");
     this.authorid = sessionStorage.getItem("author_id");
     this.portalid = sessionStorage.getItem("portal_id");
+
     //根据门户id获取信息
     //基本信息
     // this.portalid=1;
@@ -217,8 +218,7 @@ export default {
           this.introduction = res.data.research_portal.description;
           this.papertotal = res.data.research_portal.paper_number;
           this.userid = res.data.research_portal.users_id;
-          this.imgurl =
-            "http://139.9.128.192:8081/" + res.data.avatar.users_avatar_url;
+          this.imgurl = "http://139.9.128.192:8081/" + res.data.avatar;
         }
       })
       .catch((err) => {
