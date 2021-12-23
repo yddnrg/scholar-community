@@ -68,8 +68,8 @@
 
           <el-table :data="paperdata.slice(0, 5)">
             <el-table-column label="排名" width="50" type="index">
-            </el-table-column>
-            <el-table-column label="标题" prop="title" width="200">
+            </el-table-column> 
+            <el-table-column label="标题" prop="title" width="200" class="tit">
             </el-table-column>
             <el-table-column label="引用量" prop="citations" width="100">
             </el-table-column>
@@ -329,5 +329,12 @@ export default {
   font-size: 15px;
   line-height: 35px;
   color: #666666;
+}
+.tit{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 </style>

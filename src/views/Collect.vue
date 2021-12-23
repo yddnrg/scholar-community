@@ -157,7 +157,7 @@ export default {
 };
 </script>
 
-<style>
+<style scoped>
 .whole {
   width: 75%;
   height: 100%;

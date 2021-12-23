@@ -21,12 +21,12 @@
               height="460"
               style="width: 100%"
               :row-style="{ height: '40px' }"
-              :cell-style="{ padding: '0px' }"
+              :cell-style="{ padding: '0px'}"
             >
               <el-table-column prop="time" label="查看时间" width="200">
-              </el-table-column>
+              </el-table-column>           
               <el-table-column prop="paper_name" label="文献标题" width="600">
-              </el-table-column>
+              </el-table-column>            
               <el-table-column label="操作" width="200">
                 <template slot-scope="scope">
                   <el-button
@@ -150,7 +150,7 @@ export default {
 };
 </script>
 
-<style>
+<style scoped>
 .whole {
   width: 75%;
   height: 100%;
