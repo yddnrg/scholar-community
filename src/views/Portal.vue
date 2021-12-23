@@ -265,38 +265,6 @@ export default {
     // var b=this.paperForm.length;
     // alert(b);
   },
-<<<<<<< HEAD
-  data(){
-      return{
-          isUpload:false,
-          userid:'',   //当前浏览器里保存的用户id
-          portalid:'', //现在点进来的门户的id
-          authorid:'',//作者id
-          portalname:'',//门户主人的姓名
-          imgurl:'',//头像的路径
-          imgurl_before:'',//修改前的头像
-          introduction:'',//个人简介
-          introduction_before:'',//修改前的个人简介
-          ifget:true,  //是否认领了门户，true是，false否
-          ifmyself:true,//访问门户的是不是本人，true是，false否
-          drawer:false,//是否打开抽屉
-          dialog:false,//是否打开弹窗
-          direction:'rtl',//抽屉方向
-          papertotal:21,
-          currentpage:1,
-          currentpaper:[
-            {
-              paperid: '',//论文编号
-              papername: '',//论文标题
-              paperauthor: '',//论文作者
-              papertime: '',//论文发表时间
-            }
-          ],
-          paperForm: 
-          [//论文表单
-          ]
-      };
-=======
   data() {
     return {
       userid: "", //当前浏览器里保存的用户id
@@ -326,7 +294,6 @@ export default {
         //论文表单
       ],
     };
->>>>>>> 8aab2a3cdeb36009ceafddec59e4690ade58cd9f
   },
   methods: {
     async login() {

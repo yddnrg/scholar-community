@@ -1,8 +1,8 @@
 <template>
-  <div>
+  <div class="whole">
     <el-container>
       <el-main>
-        <div class="icon-size" style="color: #fff">
+        <div class="icon-size" style="color:#000000">
           <i class="el-icon-location"></i>&nbsp;我的收藏
         </div>
         <div
@@ -158,6 +158,16 @@ export default {
 </script>
 
 <style>
+.whole {
+  width: 75%;
+  height: 100%;
+  margin: 0 auto;
+  background-color: #ffffff;
+  font-family: "Microsoft YaHei";
+  min-width: 700px;
+  box-shadow: 0 0 6px rgba(207, 216, 221, 0.63),
+    0 4px 6px rgba(207, 216, 221, 0.63);
+}
 .box-card {
   width: 500px;
   height: 400px;
