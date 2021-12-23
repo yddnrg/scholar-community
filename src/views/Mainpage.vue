@@ -114,11 +114,12 @@
 <script>
 export default {
   created() {
-    this.userid=sessionStorage.getItem("user_id");
+    this.userid = sessionStorage.getItem("user_id");
     this.$http
       .get("/getmostpaper")
       .then((res) => {
         //console.log(res);
+        console.log(this.paperdata);
         this.paperdata = this.clone(res.data.currenttitle);
         // this.changecurrent();
       })
@@ -143,7 +144,7 @@ export default {
   },
   data() {
     return {
-      userid:'',   //当前浏览器里保存的用户id
+      userid: "", //当前浏览器里保存的用户id
       show_img: [],
       searchkeywords: "", //检索关键字
       select: "title", //检索类别
@@ -173,11 +174,33 @@ export default {
       window.open(href, "_blank");
     },
     authorClick(row) {
+      //ybw改
       var aid = row.authorid;
-      console.log(aid);
-      const { href } = this.$router.resolve("/Portal/" + aid);
-      window.open(href, "_blank");
-      //根据姓名获取门户
+      aid = aid.toString();
+      var pid;
+      this.$http
+        .post("/researchportal/getbyauthorid", {
+          author_id: aid,
+        })
+        .then((res) => {
+          if (res.data.success === "true") {
+            pid = res.data.research_portal.research_portal_id;
+            window.sessionStorage.setItem("portal_id", pid);
+            window.sessionStorage.setItem("author_id", aid);
+            window.sessionStorage.setItem("ifmyself", 0);
+            const { href } = this.$router.resolve("/Portal");
+            window.open(href, "_blank");
+          } else {
+            window.sessionStorage.setItem("author_id", aid);
+            window.sessionStorage.setItem("ifmyself", 0);
+            const { href } = this.$router.resolve("/BlankPortal");
+            window.open(href, "_blank");
+          }
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
+      //ybw改
     },
     search(isAdvance) {
       if (this.searchkeywords === "" && !isAdvance) {
@@ -228,7 +251,7 @@ export default {
 
 .left {
   // position: absolute;
-  vertical-align:top;
+  vertical-align: top;
   display: inline-block;
   width: 39%;
   padding: 20px 35px;
@@ -243,7 +266,7 @@ export default {
 }
 
 .right {
-  vertical-align:top;
+  vertical-align: top;
   display: inline-block;
   width: 39%;
   padding: 20px 35px;

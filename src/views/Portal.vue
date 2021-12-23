@@ -192,6 +192,59 @@
         </div>
       </div>
     </el-main>
+    <el-dialog title="请输入文献信息" :visible.sync="isUpload" width="50%">
+      <div>
+        <el-form ref="applyForm" :model="upload" label-width="80px">
+          <el-form-item label="文献标题">
+            <el-input v-model="upload.title"></el-input>
+          </el-form-item>
+          <el-form-item label="文献作者(按空格分开)">
+            <el-input v-model="upload.authors"></el-input>
+          </el-form-item>
+          <el-form-item label="文献关键词(按空格分开)">
+            <el-input v-model="upload.keywordList"></el-input>
+          </el-form-item>
+          <el-form-item label="文献发表年份">
+            <el-input-number
+              v-model="upload.year"
+              :min="0"
+              :max="9999"
+            ></el-input-number>
+          </el-form-item>
+          <el-form-item label="文献发表期刊名">
+            <el-input v-model="upload.venue.raw"></el-input>
+          </el-form-item>
+          <el-form-item label="文献语种">
+            <el-input v-model="upload.lang"></el-input>
+          </el-form-item>
+          <el-form-item label="文献摘要">
+            <el-input
+              type="textarea"
+              v-model="upload.abst"
+              placeholder="请输入内容"
+              :autosize="{ minRows: 5, maxRows: 10 }"
+            ></el-input>
+          </el-form-item>
+        </el-form>
+        <div style="margin-left: 80px">
+          <el-upload
+            action="string"
+            :http-request="uploadFile"
+            :limit="1"
+            :show-file-list="false"
+            :auto-upload="false"
+            ref="upload_file"
+          >
+            <el-button size="small" type="primary">上传文献材料</el-button>
+            <div slot="tip" class="el-upload__tip">文件大小不超过4M</div>
+          </el-upload>
+        </div>
+      </div>
+      <div slot="footer" class="dialog-footer" style="text-align: center">
+        <el-button type="info" @click="isUpload = false">取 消</el-button>
+        <el-button type="success" @click="submit_upload">提 交</el-button>
+      </div>
+    </el-dialog>
   </el-container>
 </template>
 
@@ -202,6 +255,7 @@ export default {
     this.userid = sessionStorage.getItem("user_id");
     this.authorid = sessionStorage.getItem("author_id");
     this.portalid = sessionStorage.getItem("portal_id");
+
     //根据门户id获取信息
     //基本信息
     // this.portalid=1;
@@ -217,8 +271,7 @@ export default {
           this.introduction = res.data.research_portal.description;
           this.papertotal = res.data.research_portal.paper_number;
           this.userid = res.data.research_portal.users_id;
-          this.imgurl =
-            "http://139.9.128.192:8081/" + res.data.avatar.users_avatar_url;
+          this.imgurl = "http://139.9.128.192:8081/" + res.data.avatar;
         }
       })
       .catch((err) => {
@@ -255,18 +308,33 @@ export default {
 
     //根据portalid要paperForm
     //根据浏览器存的，判断是否本人
-    // var a=sessionStorage.getItem("ifmyself");
-    // if(a=="1"){
-    //   this.ifmyself=true;
-    // }else{
-    //   this.ifmyself=false;
-    // }
+    var a = sessionStorage.getItem("ifmyself");
+    if (a == "1") {
+      this.ifmyself = true;
+    } else {
+      this.ifmyself = false;
+    }
     //初始化论文列表
     // var b=this.paperForm.length;
     // alert(b);
   },
   data() {
     return {
+      isUpload: true, //上传文献
+      upload: {
+        title: "",
+        abst: "", //摘要
+        authors: "",
+        doi: "",
+        keywordList: "",
+        lang: "",
+        n_citation: 0,
+        url: [""],
+        venue: {
+          raw: "", //期刊名
+        },
+        year: 2021, //发布时间年份
+      },
       userid: "", //当前浏览器里保存的用户id
       portalid: "", //现在点进来的门户的id
       authorid: "", //作者id
@@ -296,6 +364,98 @@ export default {
     };
   },
   methods: {
+    up() {
+      this.isUpload = true;
+    },
+    reset_upload() {
+      this.upload = {
+        title: "",
+        abst: "", //摘要
+        authors: "",
+        doi: "",
+        keywordList: "",
+        lang: "",
+        n_citation: 0,
+        url: [""],
+        venue: {
+          raw: "", //期刊名
+        },
+        year: 2021, //发布时间年份
+      };
+    },
+    //提交文献
+    submit_upload() {
+      if (this.upload.title == "") {
+        this.$message.info("文献标题未填写!");
+        return;
+      }
+      if (this.upload.abst == "") {
+        this.$message.info("文献摘要未填写!");
+        return;
+      }
+      if (this.upload.authors == "") {
+        this.$message.info("文献作者未填写!");
+        return;
+      }
+      if (this.upload.keywords == "") {
+        this.$message.info("文献关键词未填写!");
+        return;
+      }
+      if (this.upload.lang == "") {
+        this.$message.info("文献语种未填写!");
+        return;
+      }
+      if (this.upload.venue.raw == "") {
+        this.$message.info("文献发表期刊未填写!");
+        return;
+      }
+      if (this.upload.year == "") {
+        this.$message.info("文献发表年份未填写!");
+        return;
+      }
+      if (this.upload.url.length === 0) {
+        this.$message.info("请先选择要上传的文献!");
+        return;
+      }
+      var authors = this.upload.authors.split(" ");
+      this.upload.authors = [];
+      for (var i = 0; i < authors.length; i++) {
+        var item = { name: "", org: null, id: null };
+        item.name = authors[i];
+        this.upload.authors.push(item);
+      }
+      this.upload.keywordList = this.upload.keywordList.split(" ");
+      this.upload = JSON.stringify(this.upload);
+      this.$refs.upload_file.submit();
+    },
+    async uploadFile(params) {
+      console.log(this.upload);
+      //上传材料
+      var user_id = window.sessionStorage.getItem("user_id");
+      user_id = new Number(user_id);
+      const formData = new FormData();
+      formData.set("avatar", params.file);
+      formData.set("user_id", user_id);
+      formData.append("content", this.upload);
+      formData.append(
+        "session_id",
+        window.sessionStorage.getItem("session_id")
+      );
+      this.$http
+        .post("/user/researcherAddPaper", formData, {
+          headers: { "Content-type": "multipart/form-data" },
+        })
+        .then((res) => {
+          if (res.data.success === "true") {
+            this.$message.success("提交成功,等待管理员审核!");
+            this.isUpload = false;
+            this.reset_upload();
+          } else this.$message.error(res.data.message);
+        })
+        .catch((err) => {
+          this.$message.error("上传失败,请稍后再试!");
+        });
+    },
     async login() {
       if (this.loginForm.username === "" || this.loginForm.password === "") {
         this.$message.error("账号或密码不能为空");
@@ -525,7 +685,7 @@ export default {
 };
 </script>
 
-<style>
+<style lang="less" scoped>
 .box-card {
   width: 500px;
   height: 400px;

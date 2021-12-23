@@ -287,6 +287,7 @@ export default {
         paper_id: this.information.id,
         paper_name: this.information.title,
         author: name,
+        session_id: window.sessionStorage.getItem("session_id"),
       });
     },
     get_relative() {

@@ -106,6 +106,16 @@ export default {
     personal() {
       alert("personal");
       //TODO:跳转自己的个人门户
+      var a = sessionStorage.getItem("portal_id");
+      if (a == "") {
+        window.sessionStorage.setItem("ifmyself", 1);
+        const { href } = this.$router.resolve("/BlankPortal");
+        window.open(href, "_blank");
+      } else {
+        window.sessionStorage.setItem("ifmyself", 1);
+        const { href } = this.$router.resolve("/Portal");
+        window.open(href, "_blank");
+      }
     },
     handleCommand(command) {
       if (command === "logout") this.logout();
