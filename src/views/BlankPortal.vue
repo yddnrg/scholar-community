@@ -10,18 +10,7 @@
               @open="handleOpen"
               @close="handleClose"
             >
-              <el-menu-item index="1" @click="turnhome">
-                <i class="el-icon-location"></i>
-                <span slot="title">个人主页</span>
-              </el-menu-item>
-              <el-menu-item index="2" @click="turnportal">
-                <i class="el-icon-location"></i>
-                <span slot="title">个人门户</span>
-              </el-menu-item>
-              <el-menu-item index="3" @click="turnsearch">
-                <i class="el-icon-location"></i>
-                <span slot="title">搜索文献</span>
-              </el-menu-item>
+              
             </el-menu>
           </el-col>
         </el-row>
@@ -209,6 +198,13 @@ export default {
   height: 500px;
   background-position: right bottom;
   position: relative;
+  background-color: rgba(255,255,255,1);
+}
+.el-main {
+  background-color: white;
+}
+.el-aside {
+  background-color: white;
 }
 </style>
   

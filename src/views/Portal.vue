@@ -93,7 +93,7 @@
                   </el-table-column>
                   <el-table-column
                     prop="paperauthor"
-                    label="文献作者"
+                    label="文献第一作者"
                     width="200">
                   </el-table-column>
                   <el-table-column
@@ -105,7 +105,7 @@
                     label="操作"
                     width="200">
                     <template slot-scope="scope">
-                      <el-button @click="handleClick(scope.row)" type="primary" size="small">查看</el-button>
+                      <el-button @click="turnpaper(scope.row)" type="primary" size="small">查看</el-button>
                       <el-button type="danger" size="small" icon="el-icon-delete" circle @click="deletepaper(scope.row)"></el-button>
                     </template>
                   </el-table-column>
@@ -132,12 +132,15 @@
 
 <script>
 export default {
-  created(){
+  async created(){
     //先把浏览器里存的信息填进数据
     this.userid=sessionStorage.getItem("user_id");
+    this.authorid=sessionStorage.getItem("author_id");
     this.portalid=sessionStorage.getItem("portal_id");
     //根据门户id获取信息
-    this.$http
+    //基本信息
+    this.portalid=1;
+    await this.$http
         .post("/researchportal/getbyid", {
           research_portal_id:this.portalid,
         })
@@ -145,12 +148,40 @@ export default {
           if (res.data.success === "true") {
             this.$message.success(res.data.message);
             //根据portalid，要来对应的portalname、imgurl、introduction和papertotal
-            this.portalname=res.data.research_name;
-            this.introduction=res.data.description;
-            this.papertotal=res.data.paper_number;
-            this.userid=res.data.users_id;
-            this.imgurl="http://139.9.128.192:8081/"+res.data.avatar;
+            this.portalname=res.data.research_portal.research_name;
+            this.introduction=res.data.research_portal.description;
+            this.papertotal=res.data.research_portal.paper_number;
+            this.userid=res.data.research_portal.users_id;
+            this.imgurl="http://139.9.128.192:8081/"+res.data.avatar.users_avatar_url;
           }
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
+
+      //论文信息
+      this.authorid="53f42f85dabfaee1c0a4ee88";
+      await this.$http
+        .post("/getPaperByAuthorId", {
+          id:this.authorid.toString(),
+        })
+        .then((res) => {
+            //根据authorid，要来对应的文章列表
+            this.papertotal=res.data.amount;
+            for(var i=0;i<res.data.result.length;i++){
+            var a={
+            paperid:'',
+            papername:'',
+            paperauthor:'',
+            papertime:''
+          };
+            a.paperid=res.data.result[i].id;
+            a.papername=res.data.result[i].title;
+            a.paperauthor=res.data.result[i].authors[0].name;
+            a.papertime=res.data.result[i].year;
+            this.paperForm.push(a);
+          }
+          this.change_current_paper(1);
         })
         .catch((err) => {
           this.$message.error("网络错误,请稍后再试!");
@@ -165,17 +196,20 @@ export default {
     //   this.ifmyself=false;
     // }
     //初始化论文列表
-    this.change_current_paper(1);
+    // var b=this.paperForm.length;
+    // alert(b);
+    
   },
   data(){
       return{
           
           userid:'',   //当前浏览器里保存的用户id
           portalid:'', //现在点进来的门户的id
-          portalname:'施东成',//门户主人的姓名
-          imgurl:require('../assets/imgs/tks.png'),//头像的路径
+          authorid:'',//作者id
+          portalname:'',//门户主人的姓名
+          imgurl:'',//头像的路径
           imgurl_before:'',//修改前的头像
-          introduction:'  施东成是我国著名文史学家，担任南京文史馆馆长。',//个人简介
+          introduction:'',//个人简介
           introduction_before:'',//修改前的个人简介
           ifget:true,  //是否认领了门户，true是，false否
           ifmyself:true,//访问门户的是不是本人，true是，false否
@@ -192,134 +226,8 @@ export default {
               papertime: '',//论文发表时间
             }
           ],
-          paperForm: [//论文表单
-            {
-              paperid: '1',//论文编号
-              papername: '论文1',//论文标题
-              paperauthor: '作者1',//论文作者
-              papertime: '2001',//论文发表时间
-            },
-            {
-              paperid: '2',//论文编号
-              papername: '论文2',//论文标题
-              paperauthor: '作者2',//论文作者
-              papertime: '2002',//论文发表时间
-            },
-            {
-              paperid: '3',//论文编号
-              papername: '论文3',//论文标题
-              paperauthor: '作者3',//论文作者
-              papertime: '2003',//论文发表时间
-            },
-            {
-              paperid: '4',//论文编号
-              papername: '论文4',//论文标题
-              paperauthor: '作者4',//论文作者
-              papertime: '2004',//论文发表时间
-            },
-            {
-              paperid: '5',//论文编号
-              papername: '论文5',//论文标题
-              paperauthor: '作者5',//论文作者
-              papertime: '2005',//论文发表时间
-            },
-            {
-              paperid: '6',//论文编号
-              papername: '论文6',//论文标题
-              paperauthor: '作者6',//论文作者
-              papertime: '2006',//论文发表时间
-            },
-            {
-              paperid: '7',//论文编号
-              papername: '论文7',//论文标题
-              paperauthor: '作者7',//论文作者
-              papertime: '2007',//论文发表时间
-            },
-            {
-              paperid: '8',//论文编号
-              papername: '论文8',//论文标题
-              paperauthor: '作者8',//论文作者
-              papertime: '2008',//论文发表时间
-            },
-            {
-              paperid: '9',//论文编号
-              papername: '论文9',//论文标题
-              paperauthor: '作者9',//论文作者
-              papertime: '2009',//论文发表时间
-            },
-            {
-              paperid: '10',//论文编号
-              papername: '论文10',//论文标题
-              paperauthor: '作者10',//论文作者
-              papertime: '2010',//论文发表时间
-            },
-            {
-              paperid: '11',//论文编号
-              papername: '论文11',//论文标题
-              paperauthor: '作者11',//论文作者
-              papertime: '2011',//论文发表时间
-            },
-            {
-              paperid: '12',//论文编号
-              papername: '论文12',//论文标题
-              paperauthor: '作者12',//论文作者
-              papertime: '2012',//论文发表时间
-            },
-            {
-              paperid: '13',//论文编号
-              papername: '论文13',//论文标题
-              paperauthor: '作者13',//论文作者
-              papertime: '2013',//论文发表时间
-            },
-            {
-              paperid: '14',//论文编号
-              papername: '论文14',//论文标题
-              paperauthor: '作者14',//论文作者
-              papertime: '2014',//论文发表时间
-            },
-            {
-              paperid: '15',//论文编号
-              papername: '论文15',//论文标题
-              paperauthor: '作者15',//论文作者
-              papertime: '2015',//论文发表时间
-            },
-            {
-              paperid: '16',//论文编号
-              papername: '论文16',//论文标题
-              paperauthor: '作者16',//论文作者
-              papertime: '2016',//论文发表时间
-            },
-            {
-              paperid: '17',//论文编号
-              papername: '论文17',//论文标题
-              paperauthor: '作者17',//论文作者
-              papertime: '2017',//论文发表时间
-            },
-            {
-              paperid: '18',//论文编号
-              papername: '论文18',//论文标题
-              paperauthor: '作者18',//论文作者
-              papertime: '2018',//论文发表时间
-            },
-            {
-              paperid: '19',//论文编号
-              papername: '论文19',//论文标题
-              paperauthor: '作者19',//论文作者
-              papertime: '2019',//论文发表时间
-            },
-            {
-              paperid: '20',//论文编号
-              papername: '论文20',//论文标题
-              paperauthor: '作者20',//论文作者
-              papertime: '2020',//论文发表时间
-            },
-            {
-              paperid: '21',//论文编号
-              papername: '论文21',//论文标题
-              paperauthor: '作者21',//论文作者
-              papertime: '2021',//论文发表时间
-            },
-
+          paperForm: 
+          [//论文表单
           ]
       };
   },
@@ -457,8 +365,9 @@ methods: {
       this.drawer=false;
     },
     turnpaper(row){
-      //row.paperid可以得到点击的论文的id，根据这个跳转
-      //this.$router.push('/Paper');
+      var pid = row.paperid;
+      const { href } = this.$router.resolve("/Information/" + pid);
+      window.open(href, "_blank");
     },
     deletepaper(row){
       this.$alert('您正在删除文章', 'warning', {
@@ -466,7 +375,6 @@ methods: {
           callback: action => {
             this.$message({
               type: 'info',
-              message: `action: ${ action }`
             });
           }
       });
@@ -481,6 +389,15 @@ methods: {
           this.papertotal--;
           this.change_current_paper(this.currentpage);
           //根据this.paperid和this.portalid，后端将此文章在该门户删除
+          this.$http.post("/deletepaper", {
+            paperId:pid,
+          })
+          .then((res) => {
+            this.$message.success("删除成功");
+          })
+          .catch((err) => {
+            this.$message.error("网络错误,请稍后再试!");
+          });
         }
       }
     },
@@ -506,7 +423,7 @@ methods: {
         .then((res) => {
           
             this.imgurl="http://139.9.128.192:8081/"+res.data.avatar;
-            alert("更换头像成功");
+            alert("更换头像成功,请刷新页面");
             
         })
         .catch((err) => {
