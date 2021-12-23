@@ -166,6 +166,7 @@
                   size="small"
                   icon="el-icon-delete"
                   circle
+                  v-if="ifmyself"
                   @click="deletepaper(scope.row)"
                 ></el-button>
               </template>

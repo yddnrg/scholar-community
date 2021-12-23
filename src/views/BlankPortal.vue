@@ -99,6 +99,78 @@
           </el-dialog>
         </div>
       </div>
+      <div style="height: 50px">
+        <el-divider></el-divider>
+      </div>
+      <div style="position: relative; width: 1000px; height: 650px">
+        <div class="icon-size">
+          <i class="el-icon-location"></i>&nbsp;{{ portalname }}的论文
+        </div>
+
+        <div style="width: 1000px; margin: 0 auto">
+          <el-table
+            :data="currentpaper"
+            height="460"
+            style="width: 100%"
+            :row-style="{ height: '40px' }"
+            :cell-style="{ padding: '0px' }"
+          >
+            <el-table-column prop="paperid" label="论文编号" width="200">
+            </el-table-column>
+            <el-table-column prop="papername" label="文献标题" width="200">
+            </el-table-column>
+            <el-table-column
+              prop="paperauthor"
+              label="文献第一作者"
+              width="200"
+            >
+            </el-table-column>
+            <el-table-column prop="papertime" label="发表时间" width="200">
+            </el-table-column>
+            <el-table-column label="操作" width="200">
+              <template slot-scope="scope">
+                <el-button
+                  @click="turnpaper(scope.row)"
+                  type="primary"
+                  size="small"
+                  >查看</el-button
+                >
+                <el-button
+                  type="danger"
+                  size="small"
+                  icon="el-icon-delete"
+                  circle
+                  v-if="ifmyself"
+                  @click="deletepaper(scope.row)"
+                ></el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+
+        <div
+          class="block"
+          style="
+            text-align: center;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            margin-top: 200px;
+            margin-left: -150px;
+          "
+        >
+          <el-pagination
+            background
+            layout="prev, pager, next"
+            :total="papertotal"
+            pager-count="5"
+            page-sizes="10"
+            :current-page="currentpage"
+            @current-change="changepage"
+          >
+          </el-pagination>
+        </div>
+      </div>
     </el-main>
   </el-container>
 </template>
@@ -108,6 +180,34 @@ export default {
   created() {
     //1.先把浏览器里存的信息填进数据
     this.userid = sessionStorage.getItem("user_id");
+    this.authorid = sessionStorage.getItem("author_id");
+
+    this.$http
+      .post("/getPaperByAuthorId", {
+        id: this.authorid.toString(),
+      })
+      .then((res) => {
+        //根据authorid，要来对应的文章列表
+        this.papertotal = res.data.amount;
+        for (var i = 0; i < res.data.result.length; i++) {
+          var a = {
+            paperid: "",
+            papername: "",
+            paperauthor: "",
+            papertime: "",
+          };
+          a.paperid = res.data.result[i].id;
+          a.papername = res.data.result[i].title;
+          a.paperauthor = res.data.result[i].authors[0].name;
+          a.papertime = res.data.result[i].year;
+          this.paperForm.push(a);
+        }
+        this.change_current_paper(1);
+      })
+      .catch((err) => {
+        this.$message.error("网络错误,请稍后再试!");
+      });
+
     var a = sessionStorage.getItem("ifmyself");
     if (a == "1") {
       this.ifmyself = true;
@@ -129,6 +229,7 @@ export default {
   },
   data() {
     return {
+      authorid: "",
       userid: "", //当前浏览器里保存的用户id
       portalname: "施东成", //门户主人的姓名
       ifmyself: true, //点进门户的是不是本人
@@ -141,9 +242,62 @@ export default {
       dialog: false,
       ifapply: false, //是否申请过
       file1: "",
+      ifget: false, //是否认领了门户，true是，false否
+      papertotal: 21,
+      currentpage: 1,
+      currentpaper: [
+        {
+          paperid: "", //论文编号
+          papername: "", //论文标题
+          paperauthor: "", //论文作者
+          papertime: "", //论文发表时间
+        },
+      ],
+      paperForm: [
+        //论文表单
+      ],
     };
   },
   methods: {
+    turnpaper(row) {
+      var pid = row.paperid;
+      const { href } = this.$router.resolve("/Information/" + pid);
+      window.open(href, "_blank");
+    },
+    deletepaper(row) {
+      this.$alert("您正在删除文章", "warning", {
+        confirmButtonText: "确定",
+        callback: (action) => {
+          this.$message({
+            type: "info",
+          });
+        },
+      });
+      var pid = row.paperid;
+      var i = 0,
+        j = 0;
+      for (i = 0; i < this.paperForm.length; i++) {
+        if (this.paperForm[i].paperid == pid) {
+          for (j = i + 1; j < this.paperForm.length; j++) {
+            this.paperForm[j - 1] = this.paperForm[j];
+          }
+          this.paperForm.pop();
+          this.papertotal--;
+          this.change_current_paper(this.currentpage);
+          //根据this.paperid和this.portalid，后端将此文章在该门户删除
+          this.$http
+            .post("/deletepaper", {
+              paperId: pid,
+            })
+            .then((res) => {
+              this.$message.success("删除成功");
+            })
+            .catch((err) => {
+              this.$message.error("网络错误,请稍后再试!");
+            });
+        }
+      }
+    },
     applyportal() {
       this.dialog = true;
     },
@@ -206,6 +360,85 @@ export default {
     },
     uploadFile(params) {
       this.file1 = params;
+    },
+    handleOpen(key, keyPath) {
+      console.log(key, keyPath);
+    },
+    handleClose(key, keyPath) {
+      console.log(key, keyPath);
+    },
+    changepage(val) {
+      this.currentpage = val;
+      this.change_current_paper(this.currentpage);
+    },
+    change_current_paper(val) {
+      //在某一页时，currentpaper里的内容换到当前页对应的
+      this.currentpaper = [];
+      if (val == 1) {
+        if (this.papertotal <= 10) {
+          for (var i = 0; i < this.papertotal; i++) {
+            var a = {
+              paperid: "",
+              papername: "",
+              paperauthor: "",
+              papertime: "",
+            };
+            a.paperid = this.paperForm[i].paperid;
+            a.papername = this.paperForm[i].papername;
+            a.paperauthor = this.paperForm[i].paperauthor;
+            a.papertime = this.paperForm[i].papertime;
+            this.currentpaper.push(a);
+          }
+        } else {
+          for (var i = 0; i < 10; i++) {
+            var a = {
+              paperid: "",
+              papername: "",
+              paperauthor: "",
+              papertime: "",
+            };
+            a.paperid = this.paperForm[i].paperid;
+            a.papername = this.paperForm[i].papername;
+            a.paperauthor = this.paperForm[i].paperauthor;
+            a.papertime = this.paperForm[i].papertime;
+            this.currentpaper.push(a);
+          }
+        }
+      } else {
+        var paperremain;
+        paperremain = this.papertotal - 10 * (val - 1);
+        if (this.paperremain <= 10) {
+          var j = 10 * (val - 1);
+          for (var i = j; i < j + paperremain; i++) {
+            var a = {
+              paperid: "",
+              papername: "",
+              paperauthor: "",
+              papertime: "",
+            };
+            a.paperid = this.paperForm[i].paperid;
+            a.papername = this.paperForm[i].papername;
+            a.paperauthor = this.paperForm[i].paperauthor;
+            a.papertime = this.paperForm[i].papertime;
+            this.currentpaper.push(a);
+          }
+        } else {
+          var j = 10 * (val - 1);
+          for (var i = j; i < j + 10; i++) {
+            var a = {
+              paperid: "",
+              papername: "",
+              paperauthor: "",
+              papertime: "",
+            };
+            a.paperid = this.paperForm[i].paperid;
+            a.papername = this.paperForm[i].papername;
+            a.paperauthor = this.paperForm[i].paperauthor;
+            a.papertime = this.paperForm[i].papertime;
+            this.currentpaper.push(a);
+          }
+        }
+      }
     },
   },
 };
