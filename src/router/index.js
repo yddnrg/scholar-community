@@ -6,6 +6,7 @@ import Search from "../views/Search.vue"
 import Information from "../views/Information.vue"
 import Login from "../views/Login.vue"
 import Portal from "../views/Portal.vue"
+import BlankPortal from "../views/BlankPortal.vue"
 import Passage from "../views/Passage.vue"
 import Manage from "../views/Manage.vue"
 import History from "../views/History.vue"
@@ -30,6 +31,7 @@ const routes = [
       { path: "/Information/:id", component: Information },
       { path: "/Passage/:id", component: Passage },
       { path: "/Portal", component: Portal },
+      { path: "/BlankPortal", component: BlankPortal },
       { path: "/History", component: History },
       { path: "/Collect", component: Collect },
     ]

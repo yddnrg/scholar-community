@@ -114,6 +114,7 @@
 <script>
 export default {
   created() {
+    this.userid=sessionStorage.getItem("user_id");
     this.$http
       .get("/getmostpaper")
       .then((res) => {
@@ -143,6 +144,7 @@ export default {
   },
   data() {
     return {
+      userid:'',   //当前浏览器里保存的用户id
       show_img: [],
       searchkeywords: "", //检索关键字
       select: "title", //检索类别
@@ -176,6 +178,7 @@ export default {
       console.log(aid);
       const { href } = this.$router.resolve("/Portal/" + aid);
       window.open(href, "_blank");
+      //根据姓名获取门户
     },
     search(isAdvance) {
       if (this.searchkeywords === "" && !isAdvance) {
@@ -226,6 +229,7 @@ export default {
 
 .left {
   // position: absolute;
+  vertical-align:top;
   display: inline-block;
   width: 39%;
   padding: 20px 35px;
@@ -240,6 +244,7 @@ export default {
 }
 
 .right {
+  vertical-align:top;
   display: inline-block;
   width: 39%;
   padding: 20px 35px;

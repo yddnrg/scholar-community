@@ -9,64 +9,31 @@
                       class="el-menu-vertical-demo"
                       @open="handleOpen"
                       @close="handleClose">
-                      <el-menu-item index="1" @click="turnhome">
-                        <i class="el-icon-location"></i>
-                        <span slot="title">个人主页</span>
-                      </el-menu-item>
-                      <el-menu-item index="2" @click="turnportal">
-                        <i class="el-icon-location"></i>
-                        <span slot="title">个人门户</span>
-                      </el-menu-item>
-                      <el-menu-item index="3" @click="turnsearch">
-                        <i class="el-icon-location"></i>
-                        <span slot="title">搜索文献</span>
-                      </el-menu-item>
+                      
                     </el-menu>
                   </el-col>     
               </el-row>
           </div>
       </el-aside>
       <el-main>
-          <div style="position: relative;width: 1000px;height: 750px;">
+          <div style="position: relative;width: 1000px;height: 750px;background-color: rgba(255,255,255,0.8);">
             <div>
               <el-breadcrumb>
-                <el-breadcrumb-item :to="{ path: '/Mainpage' }">个人主页</el-breadcrumb-item>
-                <el-breadcrumb-item>{{portalname}}的门户</el-breadcrumb-item>
+                <el-breadcrumb-item></el-breadcrumb-item>
+                <el-breadcrumb-item></el-breadcrumb-item>
               </el-breadcrumb>
             </div>
             <div style="text-align: center;">
               <el-avatar :size="200" :src="imgurl" shape="circle" alt="暂无头像" ></el-avatar>
               <br>
-              <h1>{{portalname}}</h1>
+              <h1 class="titlename">{{portalname}}</h1>
             </div>
             <div style="position: absolute;top: 13%;right: 26%;">
-              <el-button type="primary" icon="el-icon-picture-outline-round" round size="medium" v-if="ifmyself" @click="changeavatar">修改头像</el-button>
+              <el-upload class="upload-demo" action="string" :http-request="changeavatar" :limit="1" :show-file-list="false">
+                <el-button type="primary" icon="el-icon-picture-outline-round" round size="medium" v-if="ifmyself">修改头像</el-button>
+              </el-upload>
             </div>
-            <div>
-              <el-dialog
-                title="更换头像"
-                :visible.sync="dialog"
-                width="30%"
-                :before-close="dialogClose">
-                <div style="text-align: center;">
-                  <el-upload
-                    class="avatar-uploader"
-                    action="/"
-                    :http-request="httpRequest"
-                    :show-file-list="true"
-                    :on-success="handleAvatarSuccess"
-                    :before-upload="beforeAvatarUpload">
-                    <img v-if="imgurl" :src="imgurl" class="avatar">
-                    <i v-else class="el-icon-plus avatar-uploader-icon"></i>
-                  </el-upload>
-                </div>
-                <br>
-                <div style="text-align: center;">
-                  <el-button type="info" @click="canceledit_img">取 消</el-button>
-                  <el-button type="success" @click="saveedit_img">保 存</el-button>
-                </div>
-              </el-dialog>
-            </div>
+            
             <div style="position: absolute;top:32%;right: 25%;">
               <el-button type="primary" icon="el-icon-edit" round size="medium" v-if="ifmyself" @click="editinfo">修改个人简介</el-button>
             </div>
@@ -181,6 +148,8 @@ export default {
             this.portalname=res.data.research_name;
             this.introduction=res.data.description;
             this.papertotal=res.data.paper_number;
+            this.userid=res.data.users_id;
+            this.imgurl="http://139.9.128.192:8081/"+res.data.avatar;
           }
         })
         .catch((err) => {
@@ -189,12 +158,12 @@ export default {
 
     //根据portalid要paperForm
     //根据浏览器存的，判断是否本人
-    var a=sessionStorage.getItem("ifmyself");
-    if(a=="1"){
-      this.ifmyself=true;
-    }else{
-      this.ifmyself=false;
-    }
+    // var a=sessionStorage.getItem("ifmyself");
+    // if(a=="1"){
+    //   this.ifmyself=true;
+    // }else{
+    //   this.ifmyself=false;
+    // }
     //初始化论文列表
     this.change_current_paper(1);
   },
@@ -515,9 +484,34 @@ methods: {
         }
       }
     },
-    changeavatar(){
-      this.dialog=true;
-      this.imgurl_before=this.imgurl;
+    async changeavatar(params){
+        // var a=sessionStorage.getItem("user_id");
+        // this.userid=parseInt(a);
+        this.userid=1;
+        const formData = new FormData();
+        formData.set('avatar', params.file);
+        formData.set('user_id', this.userid);
+        const {
+        data: res } = await this.$http.post(
+                  '/user/updateAvatar',
+                  formData,
+                  {headers: {'Content-Type': 'multipart/form-data'}}
+              );
+
+        this.$http
+        .post(
+          "/user/updateAvatar", 
+          formData,
+          {headers: {'Content-Type': 'multipart/form-data'}})
+        .then((res) => {
+          
+            this.imgurl="http://139.9.128.192:8081/"+res.data.avatar;
+            alert("更换头像成功");
+            
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
     },
     canceledit_img(){
       this.imgurl=this.imgurl_before;
@@ -568,9 +562,13 @@ methods: {
   }
   .icon-size {
     font-size: 20px;
+    color: white;
   }
   .el-breadcrumb{
     font-size: 20px;
+  }
+  .el-breadcrumb-item{
+    color: white;
   }
   .avatar-uploader .el-upload {
     border: 1px dashed #d9d9d9;
@@ -594,5 +592,8 @@ methods: {
     width: 178px;
     height: 178px;
     display: block;
+  }
+  .titlename {
+    color: black;
   }
 </style>
