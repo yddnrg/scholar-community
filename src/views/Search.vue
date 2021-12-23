@@ -761,12 +761,17 @@ export default {
 }
 .title {
   display: inline-block;
-  padding: 7px 0;
+  margin: 7px 0;
   font-size: 20px;
   font-family: "Microsoft YaHei";
   font-weight: bold;
   color: #215db1;
   user-select: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 .title:hover {
   color: #ff6c00;
