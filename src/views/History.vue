@@ -2,7 +2,7 @@
   <div>
     <el-container>
       <el-main>
-        <div class="icon-size" style="color:#fff">
+        <div class="icon-size" style="color: #fff">
           <i class="el-icon-location"></i>&nbsp;浏览记录
         </div>
         <div
@@ -53,12 +53,13 @@
           >
             <el-pagination
               background
-              layout="prev, pager, next"
-              :total="papertotal"
-              pager-count="5"
-              page-sizes="10"
-              :current-page="currentpage"
-              @current-change="changepage"
+              layout="prev, pager, next,sizes"
+              :current-page.sync="current_page"
+              :page-size.sync="papertotal"
+              :page-sizes="[5, 10, 20, 40]"
+              :total="total_result"
+              @current-change="change_page"
+              @size-change="change_size"
             >
             </el-pagination>
           </div>
@@ -72,44 +73,25 @@
 export default {
   created() {
     //1.先把浏览器里存的信息填进数据
-    this.userid =parseInt(sessionStorage.getItem("user_id"));
-    console.log(this.userid);
+    this.userid = parseInt(sessionStorage.getItem("user_id"));
+    this.session_id = sessionStorage.getItem("session_id");
     this.portalid = sessionStorage.getItem("portalid");
     //2.根据userid和portalid是否匹配决定页面样式
     //3.根据portalid确定ifget
     //4.根据portalid，要来对应的portalname、imgurl、introduction、paperForm和papertotal
     //5.初始化页面
-    this.$http
-      .post("/Browse/getBrowse", {
-        user_id: this.userid,
-        index: this.currentpage,
-        num: this.papertotal,
-      })
-      .then((res) => {
-        console.log(res);
-        this.paperForm = this.clone(res.data.browseList);
-      })
-      .catch((err) => {
-        this.$message.error("网络错误");
-      });
-    this.change_current_paper(1);
+    this.getBrowse();
   },
   data() {
     return {
       userid: "", //当前浏览器里保存的用户id
+      session_id: "",
       ifget: "", //是否认领了门户，1是，0否
       ifmyself: "", //是否本人，1是，0否
-      papertotal: 21,
-      currentpage: 1,
+      papertotal: 10,
+      current_page: 1,
+      total_result: 0, //总条数
       paperForm: "",
-      currentpaper: [
-        {
-          paperid: "", //论文编号
-          papername: "", //论文标题
-          paperauthor: "", //论文作者
-          readtime: "", //查看时间
-        },
-      ],
     };
   },
   methods: {
@@ -144,74 +126,29 @@ export default {
       this.currentpage = val;
       this.change_current_paper(this.currentpage);
     },
-    change_current_paper(val) {
-      //在某一页时，currentpaper里的内容换到当前页对应的
-      this.currentpaper = [];
-      if (val == 1) {
-        if (this.papertotal <= 10) {
-          for (var i = 0; i < this.papertotal; i++) {
-            var a = {
-              paperid: "",
-              papername: "",
-              paperauthor: "",
-              readtime: "",
-            };
-            a.paperid = this.paperForm[i].paper_id;
-            a.papername = this.paperForm[i].paper_name;
-            a.paperauthor = this.paperForm[i].author;
-            a.readtime = this.paperForm[i].time;
-            this.currentpaper.push(a);
-          }
-        } else {
-          for (var i = 0; i < 10; i++) {
-            var a = {
-              paperid: "",
-              papername: "",
-              paperauthor: "",
-              readtime: "",
-            };
-            a.paperid = this.paperForm[i].paper_id;
-            a.papername = this.paperForm[i].paper_name;
-            a.paperauthor = this.paperForm[i].author;
-            a.readtime = this.paperForm[i].time;
-            this.currentpaper.push(a);
-          }
-        }
-      } else {
-        var paperremain;
-        paperremain = this.papertotal - 10 * (val - 1);
-        if (this.paperremain <= 10) {
-          var j = 10 * (val - 1);
-          for (var i = j; i < j + paperremain; i++) {
-            var a = {
-              paperid: "",
-              papername: "",
-              paperauthor: "",
-              readtime: "",
-            };
-            a.paperid = this.paperForm[i].paper_id;
-            a.papername = this.paperForm[i].paper_name;
-            a.paperauthor = this.paperForm[i].author;
-            a.readtime = this.paperForm[i].time;
-            this.currentpaper.push(a);
-          }
-        } else {
-          var j = 10 * (val - 1);
-          for (var i = j; i < j + 10; i++) {
-            var a = {
-              paperid: "",
-              papername: "",
-              paperauthor: "",
-              readtime: "",
-            };
-            a.paperid = this.paperForm[i].paper_id;
-            a.papername = this.paperForm[i].paper_name;
-            a.paperauthor = this.paperForm[i].author;
-            a.readtime = this.paperForm[i].time;
-            this.currentpaper.push(a);
-          }
-        }
-      }
+    getBrowse() {
+      this.$http
+        .post("/Browse/getBrowse", {
+          user_id: this.userid,
+          index: this.current_page,
+          num: this.papertotal,
+          session_id: this.session_id,
+        })
+        .then((res) => {
+          console.log(res);
+          this.paperForm = this.clone(res.data.browseList);
+          this.total_result = this.paperForm.length;
+        })
+        .catch((err) => {
+          this.$message.error("网络错误");
+        });
+    },
+    change_page(cur_page) {
+      // console.log(cur_page);
+      this.getBrowse();
+    },
+    change_size(cur_size) {
+      this.change_page();
     },
   },
 };
