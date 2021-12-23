@@ -22,7 +22,7 @@
             <el-breadcrumb-item :to="{ path: '/Mainpage' }"
               >个人主页</el-breadcrumb-item
             >
-            <el-breadcrumb-item>xxx的门户</el-breadcrumb-item>
+            <el-breadcrumb-item>{{ portalname }}的门户</el-breadcrumb-item>
           </el-breadcrumb>
         </div>
         <div style="text-align: center">
@@ -33,7 +33,7 @@
             alt="暂无头像"
           ></el-avatar>
           <br />
-          <h1>xxx</h1>
+          <h1>{{ portalname }}</h1>
           <el-tag type="success" v-if="ifapply"
             >您已成功申请门户，请静待管理员审核</el-tag
           >
@@ -107,7 +107,7 @@
           <i class="el-icon-location"></i>&nbsp;{{ portalname }}的论文
         </div>
 
-        <div style="width: 1000px; margin: 0 auto">
+        <div style="width: 1000px; margin: 0 auto;text-align='center';">
           <el-table
             :data="currentpaper"
             height="460"
@@ -181,6 +181,13 @@ export default {
     //1.先把浏览器里存的信息填进数据
     this.userid = sessionStorage.getItem("user_id");
     this.authorid = sessionStorage.getItem("author_id");
+    this.portalname = sessionStorage.getItem("author_name");
+    var a = sessionStorage.getItem("ifmyself");
+    if (a == "1") {
+      this.ifmyself = true;
+    } else {
+      this.ifmyself = false;
+    }
 
     this.$http
       .post("/getPaperByAuthorId", {
@@ -208,12 +215,6 @@ export default {
         this.$message.error("网络错误,请稍后再试!");
       });
 
-    var a = sessionStorage.getItem("ifmyself");
-    if (a == "1") {
-      this.ifmyself = true;
-    } else {
-      this.ifmyself = false;
-    }
     //看是否是本人
     // var a=sessionStorage.getItem("ifmyself");
     // if(a=="1"){
@@ -444,7 +445,7 @@ export default {
 };
 </script>
 
-<style>
+<style scoped>
 .background {
   background-image: url("../assets/imgs/blkp.jpg");
   background-repeat: no-repeat;
