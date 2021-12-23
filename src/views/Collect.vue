@@ -67,20 +67,7 @@ export default {
     //3.根据portalid确定ifget
     //4.根据portalid，要来对应的portalname、imgurl、introduction、paperForm和papertotal
     //5.初始化页面
-    this.$http
-      .post("/Collections/getCollections", {
-        user_id: this.userid,
-      })
-      .then((res) => {
-        //console.log(res)
-        this.paperForm = this.clone(res.data.paper_list);
-        console.log(this.paperForm);
-        this.total_result=this.paperForm.length;
-        console.log(this.total_result);
-      })
-      .catch((err) => {
-        this.$message.error("网络错误");
-      });
+    this.getCollections();
     //this.change_current_paper(1);
   },
   data() {
@@ -127,6 +114,22 @@ export default {
         });
       data.splice(row,1);
     },
+    getCollections(){
+this.$http
+      .post("/Collections/getCollections", {
+        user_id: this.userid,
+      })
+      .then((res) => {
+        //console.log(res)
+        this.paperForm = this.clone(res.data.paper_list);
+        console.log(this.paperForm);
+        this.total_result=this.paperForm.length;
+        console.log(this.total_result);
+      })
+      .catch((err) => {
+        this.$message.error("网络错误");
+      });
+    },
     handleOpen(key, keyPath) {
       console.log(key, keyPath);
     },
@@ -147,7 +150,7 @@ export default {
     },
     change_page(cur_page) {
       // console.log(cur_page);
-      this.created();
+      this.getCollections();
     },
     change_size(cur_size) {
       this.change_page();
