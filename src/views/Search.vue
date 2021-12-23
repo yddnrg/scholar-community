@@ -615,6 +615,7 @@ export default {
           paper_id: item.id,
           paper_name: item.title,
           author: name,
+          session_id: window.sessionStorage.getItem("session_id"),
         })
         .then((res) => {
           if (res.data.success === "true") {

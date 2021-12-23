@@ -347,7 +347,7 @@
               关键字:
               <span
                 class="keyword"
-                v-for="(item, index) in upload.refer.keywords"
+                v-for="(item, index) in upload.refer.keywordList"
                 :key="index"
                 >{{ item }}</span
               >
@@ -362,7 +362,16 @@
               >
             </div>
             <div class="item">
-              摘要: <span>{{ upload.refer.abstract }}</span>
+              摘要: <span>{{ upload.refer.abst }}</span>
+            </div>
+            <div class="item">
+              语种:<span>{{ upload.refer.lang }}</span>
+            </div>
+            <div class="item">
+              发表时间:<span>{{ upload.refer.year }}</span>
+            </div>
+            <div class="item">
+              期刊:<span>{{ upload.refer.venue.raw }}</span>
             </div>
             <div class="item">
               文献原文:
@@ -733,7 +742,7 @@ export default {
             this.portal_num = res.data.num;
             // this.paper_number = res.data.paper_number;
             // this.references_number = res.data.references_number;
-            this.$message.success(res.data.message);
+            this.$message.success("有新的门户认领审核!");
             this.btn_portal_reject = true;
             this.btn_portal_pass = true;
           } else {
@@ -757,13 +766,13 @@ export default {
       this.$http
         .post("/getPaperApplication", { session_id: this.session_id })
         .then((res) => {
-          if (res.data.success === "true") {
+          if (res.data.success !== "false") {
             this.upload.refer = JSON.parse(res.data.paper_content);
             this.upload_num = res.data.num;
             this.upload.user_id = res.data.user_id;
             this.upload.url = res.data.avatar;
             this.upload.apply_id = res.data.apply_id;
-            this.$message.success(res.data.message);
+            this.$message.success("有新的上传文献审核!");
             this.btn_upload_reject = true;
             this.btn_upload_pass = true;
           } else {
