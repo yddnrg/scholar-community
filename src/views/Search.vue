@@ -593,7 +593,28 @@ export default {
       this.search();
     },
     watch_author(author_name) {
-      alert(author_name); //TODO:跳转作者的个人门户
+      //TODO:跳转作者的个人门户
+      var pid;
+      this.$http
+        .post("/researchportal/getbyname", {
+          research_name: author_name,
+        })
+        .then((res) => {
+          if (res.data.message === "not found") {
+            window.sessionStorage.setItem("ifmyself", 0);
+            const { href } = this.$router.resolve("/BlankPortal");
+            window.open(href, "_blank");
+          } else {
+            pid = res.data.list.research_portal_id;
+            window.sessionStorage.setItem("portal_id", pid);
+            window.sessionStorage.setItem("ifmyself", 0);
+            const { href } = this.$router.resolve("/Portal");
+            window.open(href, "_blank");
+          }
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
     },
     collect(item) {
       //添加收藏
