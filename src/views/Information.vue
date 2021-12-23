@@ -265,6 +265,27 @@ export default {
     },
     watch_author(name) {
       //TODO:通过作者名查看门户
+      var pid;
+      this.$http
+        .post("/researchportal/getbyname", {
+          research_name: name,
+        })
+        .then((res) => {
+          if (res.data.message === "not found") {
+            window.sessionStorage.setItem("ifmyself", 0);
+            const { href } = this.$router.resolve("/BlankPortal");
+            window.open(href, "_blank");
+          } else {
+            pid = res.data.list.research_portal_id;
+            window.sessionStorage.setItem("portal_id", pid);
+            window.sessionStorage.setItem("ifmyself", 0);
+            const { href } = this.$router.resolve("/Portal");
+            window.open(href, "_blank");
+          }
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
     },
     watch_refer(id) {
       const { href } = this.$router.resolve("/Information/" + id);
