@@ -85,7 +85,10 @@
                   :limit="1"
                   :show-file-list="false"
                 >
-                  <el-button size="small" type="primary">上传头像</el-button>
+                  <el-button size="small" type="primary">上传证明材料</el-button
+                  >&nbsp;&nbsp;&nbsp;<el-tag
+                    >(证明材料可以是png、jpg、pdf文件，大小不超过5MB）</el-tag
+                  >
                 </el-upload>
               </div>
             </div>
@@ -152,38 +155,48 @@ export default {
         .catch((_) => {});
     },
     submitapply() {
-      //把表单提交到后端
-      var sid = sessionStorage.getItem("session_id").toString();
-      var uid = parseInt(sessionStorage.getItem("user_id"));
+      if (
+        this.applyForm.name != "" &&
+        this.applyForm.identity != "" &&
+        this.applyForm.school != "" &&
+        this.applyForm.introduction != "" &&
+        this.file1 != ""
+      ) {
+        //把表单提交到后端
+        var sid = sessionStorage.getItem("session_id").toString();
+        var uid = parseInt(sessionStorage.getItem("user_id"));
 
-      const formData = new FormData();
-      formData.set("research_name", this.applyForm.name);
-      formData.set("research_description", this.applyForm.introduction);
-      formData.set("user_id", uid);
-      formData.set("research_org", this.applyForm.school);
-      formData.set("research_position", this.applyForm.identity);
-      formData.set("avatar", this.file1.file);
-      formData.set("session_id", sid);
+        const formData = new FormData();
+        formData.set("research_name", this.applyForm.name);
+        formData.set("research_description", this.applyForm.introduction);
+        formData.set("user_id", uid);
+        formData.set("research_org", this.applyForm.school);
+        formData.set("research_position", this.applyForm.identity);
+        formData.set("avatar", this.file1.file);
+        formData.set("session_id", sid);
 
-      this.$http
-        .post("/user/applyResearchPortal", formData, {
-          headers: { "Content-Type": "multipart/form-data" },
-        })
-        .then((res) => {
-          if (res.data.success === "true") {
-            this.$message.success("提交成功!");
-          } else {
-            this.$message.success(res.data.message);
-          }
-        })
-        .catch((err) => {
-          this.$message.error("网络错误,请稍后再试!");
-        });
-      //关掉dialog
-      this.dialog = false;
-      //更改ifapply，表示申请过
-      this.ifapply = true;
-      this.ifmyself = false;
+        this.$http
+          .post("/user/applyResearchPortal", formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+          })
+          .then((res) => {
+            if (res.data.success === "true") {
+              this.$message.success("提交成功!");
+            } else {
+              this.$message.success(res.data.message);
+            }
+          })
+          .catch((err) => {
+            this.$message.error("网络错误,请稍后再试!");
+          });
+        //关掉dialog
+        this.dialog = false;
+        //更改ifapply，表示申请过
+        this.ifapply = true;
+        this.ifmyself = false;
+      } else {
+        alert("您的申请资料未完善，请完善资料后再进行提交!");
+      }
     },
     handleRemove(file, fileList) {
       console.log(file, fileList);
