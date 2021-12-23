@@ -127,7 +127,12 @@
       <div style="position: relative; width: 1000px; height: 650px">
         <div class="icon-size">
           <i class="el-icon-location"></i>&nbsp;{{ portalname }}的论文
+          &nbsp;&nbsp;&nbsp;
+          <el-button type="primary" size="medium" @click="upload_paper"
+            >上传文献</el-button
+          >
         </div>
+
         <div style="width: 1000px; margin: 0 auto">
           <el-table
             :data="currentpaper"
@@ -253,7 +258,6 @@ export default {
   async created() {
     //先把浏览器里存的信息填进数据
     this.userid = sessionStorage.getItem("user_id");
-    this.authorid = sessionStorage.getItem("author_id");
     this.portalid = sessionStorage.getItem("portal_id");
 
     //根据门户id获取信息
@@ -272,6 +276,7 @@ export default {
           this.papertotal = res.data.research_portal.paper_number;
           this.userid = res.data.research_portal.users_id;
           this.imgurl = "http://139.9.128.192:8081/" + res.data.avatar;
+          this.authorid = res.data.research_portal.author_id;
         }
       })
       .catch((err) => {
@@ -320,7 +325,7 @@ export default {
   },
   data() {
     return {
-      isUpload: true, //上传文献
+      isUpload: false, //上传文献
       upload: {
         title: "",
         abst: "", //摘要
@@ -383,6 +388,9 @@ export default {
         year: 2021, //发布时间年份
       };
     },
+    upload_paper() {
+      this.isUpload = true;
+    },
     //提交文献
     submit_upload() {
       if (this.upload.title == "") {
@@ -427,6 +435,7 @@ export default {
       this.upload.keywordList = this.upload.keywordList.split(" ");
       this.upload = JSON.stringify(this.upload);
       this.$refs.upload_file.submit();
+      this.isUpload = false;
     },
     async uploadFile(params) {
       console.log(this.upload);
@@ -694,7 +703,6 @@ export default {
 }
 .icon-size {
   font-size: 20px;
-  color: white;
 }
 .el-breadcrumb {
   font-size: 20px;
