@@ -462,6 +462,7 @@ export default {
       // console.log(this.date_range);
       if (this.searchkeywords === "") {
         this.$message.info("请输入搜索关键字!");
+        this.loading = false;
         return;
       }
       this.last_search = this.get_search_cond();
@@ -483,6 +484,10 @@ export default {
         });
     }, //搜索
     search_in_result() {
+      if (Object.keys(this.last_search).length === 0) {
+        this.$message.info("请先检索一次!");
+        return;
+      }
       this.loading = true;
       var cur_cond = this.get_search_cond();
       this.$http
@@ -505,6 +510,10 @@ export default {
         });
     }, //在结果中搜索
     advance_search() {
+      if (Object.keys(this.last_advanceSearch).length === 0) {
+        this.$message.info("请先检索一次!");
+        return;
+      }
       this.loading = true;
       this.last_search_type = 2;
       if (
@@ -513,6 +522,7 @@ export default {
         this.advance_search_3 == ""
       ) {
         this.$message.info("请输入搜索关键字!");
+        this.loading = false;
         return;
       }
       this.last_advanceSearch = this.get_advance_cond();

@@ -334,7 +334,7 @@ export default {
         keywordList: "",
         lang: "",
         n_citation: 0,
-        url: [""],
+        url: [],
         venue: {
           raw: "", //期刊名
         },
@@ -381,7 +381,7 @@ export default {
         keywordList: "",
         lang: "",
         n_citation: 0,
-        url: [""],
+        url: [],
         venue: {
           raw: "", //期刊名
         },
@@ -421,16 +421,12 @@ export default {
         this.$message.info("文献发表年份未填写!");
         return;
       }
-      if (this.upload.url.length === 0) {
-        this.$message.info("请先选择要上传的文献!");
-        return;
-      }
       var authors = this.upload.authors.split(" ");
-      this.upload.authors = [];
+      this.upload.authorList = [];
       for (var i = 0; i < authors.length; i++) {
         var item = { name: "", org: null, id: null };
         item.name = authors[i];
-        this.upload.authors.push(item);
+        this.upload.authorList.push(item);
       }
       this.upload.keywordList = this.upload.keywordList.split(" ");
       this.upload = JSON.stringify(this.upload);

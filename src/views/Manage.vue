@@ -331,7 +331,7 @@
           </div>
         </el-tab-pane> -->
         <el-tab-pane label="上传文献审核">
-          <div class="box">
+          <div class="box" v-if="Object.keys(upload.refer).length === 0">
             <div class="remain">剩余审核数: {{ upload_num }}</div>
             <div class="h3">申请人</div>
             <!-- <div class="item">用户姓名: {{ upload.user_name }}</div> -->
@@ -356,7 +356,7 @@
               作者:
               <span
                 class="keyword"
-                v-for="(item, index) in upload.refer.authors"
+                v-for="(item, index) in upload.refer.authorList"
                 :key="index"
                 >{{ item.name }}</span
               >
@@ -494,9 +494,25 @@ export default {
   },
   methods: {
     out() {
-      this.$store.commit("logout");
-      this.$message.info("管理员退出!");
-      this.$router.push("/Mainpage");
+      var session_id = window.sessionStorage.getItem("session_id");
+      var user_id = window.sessionStorage.getItem("user_id");
+      this.$http
+        .post("/user/logout", {
+          session_id: session_id,
+          user_id: user_id,
+        })
+        .then((res) => {
+          if (res.data.success === "true") {
+            this.$store.commit("logout");
+            this.$message.info("管理员退出!");
+            this.$router.push("/Mainpage");
+          }
+        })
+        .catch((err) => {
+          this.$store.commit("logout");
+          this.$message.info("管理员退出!");
+          this.$router.push("/Mainpage");
+        });
     },
     get_search_cond() {
       //收集普通检索的条件
@@ -700,29 +716,56 @@ export default {
           });
       }
     },
-    check_claim(isPass) {
+    check_upload(isPass) {
       //审核认领文献
-      this.btn_claim_reject = false;
-      this.btn_claim_pass = false;
+      this.btn_upload_reject = false;
+      this.btn_upload_pass = false;
       if (isPass) {
+        //通过;
+        this.$http.post("/agreePaperApplication", {
+          user_id: this.upload.user_id,
+          apply_id: this.upload.apply_id,
+          session_id: this.session_id,
+        });
+        console.log(this.upload);
+        this.upload.refer.abstract = this.upload.refer.abst;
+        this.upload.refer.keywords = this.upload.refer.keywordList.join(",");
+        this.upload.refer.url.push("139.9.128.192:8081/" + this.upload.url);
+        this.$http.post("/addpaper", this.upload.refer).then((res) => {
+          if (res.data.status) this.$message.success("提交成功!");
+        });
       } else {
-        //TODO
+        //拒绝
+        this.$http
+          .post("/refusePaperApplication", {
+            apply_id: this.upload.apply_id,
+            user_id: this.upload.user_id,
+            session_id: this.session_id,
+          })
+          .then((res) => {
+            if (res.data.success === "true") {
+              this.$message.success("提交成功!");
+              // this.next_portal();
+            } else {
+              this.$message.error(res.data.message);
+            }
+          });
       }
 
       // this.next_claim();
     },
-    check_upload(isPass) {
-      this.btn_upload_reject = false;
-      this.btn_upload_pass = false;
-      if (isPass) {
-        this.$http.post("/addpaper", {}).then((res) => {
-          //添加成功
-          //TODO
-        });
-      } else {
-        //TODO
-      }
-    },
+    // check_upload(isPass) {
+    //   this.btn_upload_reject = false;
+    //   this.btn_upload_pass = false;
+    //   if (isPass) {
+    //     this.$http.post("/addpaper", {}).then((res) => {
+    //       //添加成功
+    //       //TODO
+    //     });
+    //   } else {
+    //     //TODO
+    //   }
+    // },
     next_portal() {
       //请求下一个门户申请
       this.claim_loading = true;
@@ -742,11 +785,12 @@ export default {
             this.portal_num = res.data.num;
             // this.paper_number = res.data.paper_number;
             // this.references_number = res.data.references_number;
-            this.$message.success("有新的门户认领审核!");
+            this.$message.success("获取到新的门户认领审核!");
             this.btn_portal_reject = true;
             this.btn_portal_pass = true;
           } else {
             this.$message(res.data.message);
+            this.portal_num = 0;
           }
           this.portal_loading = false;
         })
@@ -772,11 +816,12 @@ export default {
             this.upload.user_id = res.data.user_id;
             this.upload.url = res.data.avatar;
             this.upload.apply_id = res.data.apply_id;
-            this.$message.success("有新的上传文献审核!");
+            this.$message.success("获取到新的上传文献审核!");
             this.btn_upload_reject = true;
             this.btn_upload_pass = true;
           } else {
             this.$message.info(res.data.message);
+            this.refer_num = 0;
           }
           this.upload_loading = false;
         });
