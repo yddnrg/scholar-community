@@ -54,7 +54,7 @@
     <div class="li">
       <span class="pre">语言: </span><span>{{ information.lang }}</span>
     </div>
-    <div class="li">
+    <div class="li" v-if="information.venue != null">
       <span class="pre">期刊: </span><span>{{ information.venue.raw }}</span>
     </div>
     <div class="li">
@@ -247,7 +247,8 @@ export default {
     },
     share() {
       var cInput = document.createElement("input");
-      cInput.value = "http://139.9.128.192:8081/Information/" + this.id;
+      const { href } = this.$router.resolve("/Informaiton/" + this.id);
+      cInput.value = "http://139.9.128.192:8081/" + href;
       document.body.appendChild(cInput);
       cInput.select(); // 选取文本框内容
       // 执行浏览器复制命令
