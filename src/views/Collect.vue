@@ -6,28 +6,23 @@
             <div  style="position: relative;width: 1000px;height:650px;margin:0 auto">
               <div style="width:1000px;margin:0 auto;">
                 <el-table
-                  :data="currentpaper"
+                  :data="paperForm"
                   height="460"
                   style="width: 100%"
                   :row-style="{height:'40px'}"
                   :cell-style="{padding:'0px'}">
                   
                   <el-table-column
-                    prop="papername"
+                    prop="paper_name"
                     label="文献标题"
-                    width="400">
-                  </el-table-column>
-                  <el-table-column
-                    prop="paperauthor"
-                    label="文献作者"
-                    width="300">
-                  </el-table-column>
+                    width="700">
+                  </el-table-column>             
                   <el-table-column
                     label="操作"
                     width="200">
                     <template slot-scope="scope">
                       <el-button @click="handleClick(scope.row)" type="primary" size="small">查看</el-button>
-                      <el-button @click="deletepaper(scope.row)" type="danger" size="small">取消收藏</el-button>
+                      <el-button @click="deletepaper(scope.row,paperForm)" type="danger" size="small">取消收藏</el-button>
                     </template>
                   </el-table-column>
                 </el-table>
@@ -46,12 +41,13 @@
           >
             <el-pagination
               background
-              layout="prev, pager, next"
-              :total="papertotal"
-              pager-count="5"
-              page-sizes="10"
-              :current-page="currentpage"
-              @current-change="changepage"
+              layout="prev, pager, next,sizes"
+        :current-page.sync="current_page"
+        :page-size.sync="papertotal"
+        :page-sizes="[5, 10, 20, 40]"
+        :total="total_result"
+        @current-change="change_page"
+        @size-change="change_size"
             >
             </el-pagination>
           </div>
@@ -66,7 +62,6 @@ export default {
   created() {
     //1.先把浏览器里存的信息填进数据
     this.userid = parseInt(sessionStorage.getItem("user_id"));
-    console.log(this.userid);
     this.portalid = sessionStorage.getItem("portalid");
     //2.根据userid和portalid是否匹配决定页面样式
     //3.根据portalid确定ifget
@@ -77,24 +72,26 @@ export default {
         user_id: this.userid,
       })
       .then((res) => {
-        console.log(res);
+        //console.log(res)
         this.paperForm = this.clone(res.data.paper_list);
+        console.log(this.paperForm);
+        this.total_result=this.paperForm.length;
+        console.log(this.total_result);
       })
       .catch((err) => {
         this.$message.error("网络错误");
       });
-    this.change_current_paper(1);
+    //this.change_current_paper(1);
   },
   data() {
     return {
       userid: "", //当前浏览器里保存的用户id
       portalid: "", //现在点进来的门户的id
       portalname: "", //门户主人的姓名
-      //imgurl:require('../assets/imgs/tks.png'),//头像的路径
-      ifget: "", //是否认领了门户，1是，0否
-      ifmyself: "", //是否本人，1是，0否
-      papertotal: 21,
-      currentpage: 1,
+      papertotal: 10,//一页条数
+      current_page: 1,
+      total_result: 0,//总条数
+      paperForm:"",
       currentpaper: [
         {
           paperid: "", //论文编号
@@ -105,14 +102,17 @@ export default {
     };
   },
   methods: {
+    clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    },
     handleClick(row) {
       var pid = row.paperid;
       console.log(pid);
       const { href } = this.$router.resolve("/Information/" + pid);
       window.open(href, "_blank");
     },
-    deletepaper(row) {
-      var pid = row.paperid;
+    deletepaper(row,data) {
+      var pid = row.paper_id;
       console.log(pid);
       this.$http
         .post("/Collections/deleteCollections", {
@@ -125,19 +125,7 @@ export default {
         .catch((err) => {
           this.$message.error("网络错误");
         });
-      var i = 0,
-        j = 0;
-      for (i = 0; i < this.paperForm.length; i++) {
-        if (this.paperForm[i].paperid == pid) {
-          for (j = i + 1; j < this.paperForm.length; j++) {
-            this.paperForm[j - 1] = this.paperForm[j];
-          }
-          this.paperForm.pop();
-          this.papertotal--;
-          this.change_current_paper(this.currentpage);
-          //根据this.paperid和this.portalid，后端将此文章在该门户删除
-        }
-      }
+      data.splice(row,1);
     },
     handleOpen(key, keyPath) {
       console.log(key, keyPath);
@@ -157,9 +145,12 @@ export default {
     turnhistory() {
       this.$router.push("/History");
     },
-    changepage(val) {
-      this.currentpage = val;
-      this.change_current_paper(this.currentpage);
+    change_page(cur_page) {
+      // console.log(cur_page);
+      this.created();
+    },
+    change_size(cur_size) {
+      this.change_page();
     },
     change_current_paper(val) {
       //在某一页时，currentpaper里的内容换到当前页对应的
@@ -168,7 +159,7 @@ export default {
         if (this.papertotal <= 10) {
           for (var i = 0; i < this.papertotal; i++) {
             var a = {
-              paperid: "",
+              paperid:"",
               papername: "",
               paperauthor: "",
             };

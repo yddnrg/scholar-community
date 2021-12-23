@@ -119,7 +119,6 @@ export default {
       .get("/getmostpaper")
       .then((res) => {
         //console.log(res);
-        console.log(this.paperdata);
         this.paperdata = this.clone(res.data.currenttitle);
         // this.changecurrent();
       })

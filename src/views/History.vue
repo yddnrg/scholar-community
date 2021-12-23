@@ -25,9 +25,7 @@
             >
               <el-table-column prop="visittime" label="查看时间" width="200">
               </el-table-column>
-              <el-table-column prop="papername" label="文献标题" width="400">
-              </el-table-column>
-              <el-table-column prop="paperauthor" label="文献作者" width="200">
+              <el-table-column prop="papername" label="文献标题" width="600">
               </el-table-column>
               <el-table-column label="操作" width="200">
                 <template slot-scope="scope">
@@ -115,6 +113,9 @@ export default {
     };
   },
   methods: {
+    clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    },
     handleClick(row) {
       var pid = row.paperid;
       console.log(pid);
