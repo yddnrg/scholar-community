@@ -462,6 +462,7 @@ export default {
       // console.log(this.date_range);
       if (this.searchkeywords === "") {
         this.$message.info("请输入搜索关键字!");
+        this.loading = false;
         return;
       }
       this.last_search = this.get_search_cond();
@@ -483,6 +484,10 @@ export default {
         });
     }, //搜索
     search_in_result() {
+      if (Object.keys(this.last_search).length === 0) {
+        this.$message.info("请先检索一次!");
+        return;
+      }
       this.loading = true;
       var cur_cond = this.get_search_cond();
       this.$http
@@ -505,6 +510,10 @@ export default {
         });
     }, //在结果中搜索
     advance_search() {
+      if (Object.keys(this.last_advanceSearch).length === 0) {
+        this.$message.info("请先检索一次!");
+        return;
+      }
       this.loading = true;
       this.last_search_type = 2;
       if (
@@ -513,6 +522,7 @@ export default {
         this.advance_search_3 == ""
       ) {
         this.$message.info("请输入搜索关键字!");
+        this.loading = false;
         return;
       }
       this.last_advanceSearch = this.get_advance_cond();
@@ -593,7 +603,28 @@ export default {
       this.search();
     },
     watch_author(author_name) {
-      alert(author_name); //TODO:跳转作者的个人门户
+      //TODO:跳转作者的个人门户
+      var pid;
+      this.$http
+        .post("/researchportal/getbyname", {
+          research_name: author_name,
+        })
+        .then((res) => {
+          if (res.data.message === "not found") {
+            window.sessionStorage.setItem("ifmyself", 0);
+            const { href } = this.$router.resolve("/BlankPortal");
+            window.open(href, "_blank");
+          } else {
+            pid = res.data.list.research_portal_id;
+            window.sessionStorage.setItem("portal_id", pid);
+            window.sessionStorage.setItem("ifmyself", 0);
+            const { href } = this.$router.resolve("/Portal");
+            window.open(href, "_blank");
+          }
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
     },
     collect(item) {
       //添加收藏

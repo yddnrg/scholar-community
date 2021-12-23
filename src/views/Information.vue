@@ -161,10 +161,11 @@ export default {
       if (
         this.information.url === null ||
         this.information.url === undefined ||
-        this.information.url === ""
+        this.information.url === "" ||
+        this.information.url.length === 0
       ) {
         alert("暂无该文献资源!");
-      } else window.open("http://" + this.information.url, "_blank");
+      } else window.open("http://" + this.information.url[0], "_blank");
     },
     collect(item) {
       //添加收藏
@@ -265,6 +266,27 @@ export default {
     },
     watch_author(name) {
       //TODO:通过作者名查看门户
+      var pid;
+      this.$http
+        .post("/researchportal/getbyname", {
+          research_name: name,
+        })
+        .then((res) => {
+          if (res.data.message === "not found") {
+            window.sessionStorage.setItem("ifmyself", 0);
+            const { href } = this.$router.resolve("/BlankPortal");
+            window.open(href, "_blank");
+          } else {
+            pid = res.data.list.research_portal_id;
+            window.sessionStorage.setItem("portal_id", pid);
+            window.sessionStorage.setItem("ifmyself", 0);
+            const { href } = this.$router.resolve("/Portal");
+            window.open(href, "_blank");
+          }
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
     },
     watch_refer(id) {
       const { href } = this.$router.resolve("/Information/" + id);
