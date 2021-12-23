@@ -65,14 +65,15 @@
 export default {
   created() {
     //1.先把浏览器里存的信息填进数据
-    this.userid = sessionStorage.getItem("userid");
+    this.userid = parseInt(sessionStorage.getItem("user_id"));
+    console.log(this.userid);
     this.portalid = sessionStorage.getItem("portalid");
     //2.根据userid和portalid是否匹配决定页面样式
     //3.根据portalid确定ifget
     //4.根据portalid，要来对应的portalname、imgurl、introduction、paperForm和papertotal
     //5.初始化页面
     this.$http
-      .post("/Collections/getCollectionse", {
+      .post("/Collections/getCollections", {
         user_id: this.userid,
       })
       .then((res) => {
