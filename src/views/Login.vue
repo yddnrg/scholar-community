@@ -226,6 +226,10 @@ export default {
                 "user_name",
                 res.data.user_nick_name
               ); //储存name
+              window.sessionStorage.setItem(
+                "user_password",
+                res.data.user_password
+              ); //储存psd
               window.sessionStorage.setItem("user_id", res.data.user_id); //储存id
               window.sessionStorage.setItem(
                 "user_avatar",

@@ -186,12 +186,10 @@ export default {
           if (res.data.success === "true") {
             pid = res.data.research_portal.research_portal_id;
             window.sessionStorage.setItem("portal_id", pid);
-            window.sessionStorage.setItem("author_id", aid);
             window.sessionStorage.setItem("ifmyself", 0);
             const { href } = this.$router.resolve("/Portal");
             window.open(href, "_blank");
           } else {
-            window.sessionStorage.setItem("author_id", aid);
             window.sessionStorage.setItem("ifmyself", 0);
             const { href } = this.$router.resolve("/BlankPortal");
             window.open(href, "_blank");

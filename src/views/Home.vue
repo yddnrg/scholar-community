@@ -105,16 +105,31 @@ export default {
     },
     personal() {
       //TODO:跳转自己的个人门户
-      var a = sessionStorage.getItem("portal_id");
-      if (a == "") {
-        window.sessionStorage.setItem("ifmyself", 1);
-        const { href } = this.$router.resolve("/BlankPortal");
-        window.open(href, "_blank");
-      } else {
-        window.sessionStorage.setItem("ifmyself", 1);
-        const { href } = this.$router.resolve("/Portal");
-        window.open(href, "_blank");
-      }
+      var n = sessionStorage.getItem("user_name");
+      var p = sessionStorage.getItem("user_password");
+      var a;
+      this.$http
+        .post("/user/login", {
+          user_nick_name: n,
+          user_password: p,
+        })
+        .then((res) => {
+          if (res.data.success === "true") {
+            a = res.data.research_portal_id;
+            if (a == "-1") {
+              window.sessionStorage.setItem("ifmyself", 1);
+              const { href } = this.$router.resolve("/BlankPortal");
+              window.open(href, "_blank");
+            } else {
+              window.sessionStorage.setItem("ifmyself", 1);
+              const { href } = this.$router.resolve("/Portal");
+              window.open(href, "_blank");
+            }
+          }
+        })
+        .catch((err) => {
+          this.$message.error("网络错误,请稍后再试!");
+        });
     },
     handleCommand(command) {
       if (command === "logout") this.logout();
@@ -127,7 +142,9 @@ export default {
     this.$store.commit("initLog"); //可以刷新恢复登录状态
     var id = window.sessionStorage.getItem("user_id");
     if (id < 0) this.$router.push("/Manage"); //是管理员,push到管理员界面
-    this.user_avatar = window.sessionStorage.getItem("user_avatar");
+    this.user_avatar =
+      "http://139.9.128.192:8081/" +
+      window.sessionStorage.getItem("user_avatar");
     this.user_name = window.sessionStorage.getItem("user_name");
   },
 };
