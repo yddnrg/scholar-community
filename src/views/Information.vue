@@ -1,8 +1,8 @@
 <template>
   <div class="whole">
     <div class="title">
-      {{ information.title
-      }}<span class="claim" @click="claim_refer">[认领该文献]</span>
+      {{ information.title }}
+      <!-- <span class="claim" @click="claim_refer">[认领该文献]</span> -->
     </div>
     <div class="btn_group">
       <div class="button" @click="read">
@@ -54,9 +54,9 @@
     <div class="li">
       <span class="pre">语言: </span><span>{{ information.lang }}</span>
     </div>
-    <!-- <div class="li">
+    <div class="li">
       <span class="pre">期刊: </span><span>{{ information.venue.raw }}</span>
-    </div> -->
+    </div>
     <div class="li">
       <span class="pre">开始页: </span><span>{{ information.page_start }}</span>
     </div>
@@ -180,6 +180,7 @@ export default {
       }
       var name = author_names.join(",");
       var user_id = window.sessionStorage.getItem("user_id");
+      user_id = new Number(user_id);
       this.$http
         .post("/Collections/addCollections", {
           user_id: user_id,
@@ -270,13 +271,14 @@ export default {
       return JSON.parse(JSON.stringify(obj));
     },
     addBrowse(item) {
-      //添加收藏信息
+      //添加浏览信息
       var author_names = [];
       for (var i = 0; i < item.authors.length; i++) {
         author_names.push(item.authors[i].name);
       }
       var name = author_names.join(",");
       var user_id = window.sessionStorage.getItem("user_id");
+      user_id = new Number(user_id);
       this.$http.post("/Browse/addBrowse", {
         user_id: user_id,
         paper_id: this.information.id,
@@ -320,7 +322,7 @@ export default {
     this.id = id;
     this.$http.post("/getById", { id: id }).then((res) => {
       console.log(res);
-      this.information = this.clone(res.data);
+      this.information = this.clone(res.data.result[0]);
       if (this.$store.state.isLogin === true) this.addBrowse(this.information); //如果用户登录的,添加浏览记录
       this.get_relative(); //获取推荐文献
     });

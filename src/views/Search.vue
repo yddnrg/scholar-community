@@ -410,6 +410,9 @@ export default {
       var logic = []; //逻辑
       var start_date = new Date(this.date_range[0]).getFullYear(); //开始时间
       var end_date = new Date(this.date_range[1]).getFullYear(); //最终时间
+      // console.log(start_date);
+      if (window.isNaN(start_date)) start_date = 0;
+      if (window.isNaN(end_date)) end_date = 9999;
       // console.log(start_date + " " + end_date);
       content.push(this.advance_search_1);
       cls.push(this.advance_search_select1);
@@ -441,6 +444,7 @@ export default {
       var cond = {
         flag: flag,
         class: cls,
+        content: content,
         order: order,
         orderType: orderType,
         page: this.current_page,
@@ -512,6 +516,7 @@ export default {
         return;
       }
       this.last_advanceSearch = this.get_advance_cond();
+      // console.log(this.last_advanceSearch);
       this.$http
         .post("/search", this.last_advanceSearch)
         .then((res) => {

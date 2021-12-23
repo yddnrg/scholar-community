@@ -54,6 +54,9 @@
                     >这就去注册</el-button
                   >
                 </el-form-item>
+                <el-form-item style="vertical-align: top">
+                  <span class="m" @click="mainpage">前往主页</span>
+                </el-form-item>
               </el-form>
             </div>
           </div>
@@ -203,6 +206,10 @@ export default {
   //     vm.beforeUrl = from.path;
   //   });
   // },
+  created() {
+    var type = this.$route.params.type;
+    if (type === "register") this.isRolling = true;
+  },
   methods: {
     login() {
       // 表单预验证;>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -261,9 +268,10 @@ export default {
             user_password: this.registerForm.password,
           })
           .then((res) => {
-            if (res.data.success === "true")
+            if (res.data.success === "true") {
               this.$message.success(res.data.message);
-            else this.$message.error(res.data.message);
+              this.isRolling = false;
+            } else this.$message.error(res.data.message);
           })
           .catch((err) => {
             this.$message.error("网络错误,请稍后再试!");
@@ -296,6 +304,9 @@ export default {
       } else {
         this.$message("请在" + (30000 - wait) / 1000 + "秒后再试!");
       }
+    },
+    mainpage() {
+      this.$router.push("/Mainpage");
     },
   },
 };
@@ -454,5 +465,14 @@ export default {
   height: 100%;
   position: fixed;
   z-index: -1;
+}
+/deep/.el-form-item__content {
+  line-height: unset;
+}
+.m {
+  font-size: 14px;
+  color: #666;
+  user-select: none;
+  cursor: pointer;
 }
 </style>

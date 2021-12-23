@@ -221,12 +221,6 @@
           <div class="box">
             <div class="remain">剩余审核数: {{ portal_num }}</div>
             <div class="h3">申请人</div>
-            <!-- <div class="item">
-              用户名:
-              <span class="user_name" @click="watch_user(portal.user_id)">{{
-                portal.user_name
-              }}</span>
-            </div> -->
             <div class="item">用户姓名: {{ portal.real_name }}</div>
             <div class="item">
               用户ID: <span>{{ portal.user_id }}</span>
@@ -236,7 +230,6 @@
             <div class="item">个人简介: {{ portal.user_introduction }}</div>
             <div class="h3">证明材料</div>
             <div class="item">
-              <!-- <el-image :src="portal.image"></el-image> -->
               <el-button type="text" @click="download(portal.image)"
                 >点击查看附件</el-button
               >
@@ -265,18 +258,10 @@
             </div>
           </div>
         </el-tab-pane>
-        <el-tab-pane label="认领文献审核">
+        <!-- <el-tab-pane label="认领文献审核">
           <div class="box">
             <div class="remain">剩余审核数: {{ refer_num }}</div>
             <div class="h3">申请人</div>
-            <!-- <div class="item">
-              用户名:
-              <span
-                class="user_name"
-                @click="watch_user(claim_refer.user_id)"
-                >{{ claim_refer.user_name }}</span
-              >
-            </div> -->
             <div class="item">用户姓名: {{ claim_refer.real_name }}</div>
             <div class="item">
               用户ID: <span>{{ claim_refer.user_id }}</span>
@@ -317,7 +302,6 @@
             </div>
             <div class="h3">证明材料</div>
             <div class="item">
-              <!-- <el-image :src="portal.image"></el-image> -->
               <el-button type="text" @click="download(claim_refer.image)"
                 >点击查看附件</el-button
               >
@@ -345,7 +329,7 @@
               >
             </div>
           </div>
-        </el-tab-pane>
+        </el-tab-pane> -->
         <el-tab-pane label="上传文献审核">
           <div class="box">
             <div class="remain">剩余审核数: {{ upload_num }}</div>
@@ -485,6 +469,7 @@ export default {
     };
   },
   mounted() {
+    this.$store.commit("initLog");
     var session = window.sessionStorage.getItem("session_id");
     this.session_id = session;
     if (this.$store.state.isAdminLogin === false) {
@@ -492,7 +477,7 @@ export default {
       this.$router.push("/Mainpage");
     } else {
       this.next_portal();
-      this.next_claim();
+      // this.next_claim();
       this.next_upload();
     }
   },
@@ -651,12 +636,19 @@ export default {
       const { href } = this.$router.resolve("/Information/" + pid);
       window.open(href, "_blank");
     },
-    check_portal(isPass) {
+    async check_portal(isPass) {
       //审核申请门户
       this.btn_portal_reject = false;
       this.btn_portal_pass = false;
       if (isPass) {
         //通过
+        const { data } = await this.$http.post("/getAuthorId", {
+          name: this.portal.research_name,
+          org: this.portal.user_unit,
+        });
+        var author_id = data.authorInfo.id;
+        var paper_number = data.authorInfo.n_pubs;
+        var references_number = data.authorInfo.n_citation;
         this.$http
           .post("/addResearchPortal", {
             user_id: this.portal.user_id,
@@ -667,6 +659,9 @@ export default {
             research_position: this.portal.user_identity,
             description: this.portal.user_introduction,
             session_id: this.session_id,
+            author_id: author_id,
+            paper_number: paper_number,
+            references_number: references_number,
           })
           .then((res) => {
             if (res.data.success === "true") {
@@ -734,6 +729,8 @@ export default {
             this.portal.real_name = res.data.research_name;
             this.portal.image = res.data.avatar;
             this.portal_num = res.data.num;
+            // this.paper_number = res.data.paper_number;
+            // this.references_number = res.data.references_number;
             this.$message.success(res.data.message);
             this.btn_portal_reject = true;
             this.btn_portal_pass = true;

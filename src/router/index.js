@@ -30,11 +30,11 @@ const routes = [
       { path: "/Information/:id", component: Information },
       { path: "/Passage/:id", component: Passage },
       { path: "/Portal", component: Portal },
-      { path:"/History", component: History},
-      { path:"/Collect", component: Collect},
+      { path: "/History", component: History },
+      { path: "/Collect", component: Collect },
     ]
   },
-  { path: "/Login", component: Login },
+  { path: "/Login", name: "Login", component: Login },
   { path: "/Manage", component: Manage }
 ]
 

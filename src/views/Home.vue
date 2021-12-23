@@ -7,7 +7,7 @@
       <span class="title" @click="mainpage">学术成果交流平台</span>
       <span v-if="this.$store.state.isLogin === false" class="button_group"
         ><el-button @click="login" class="btn">登录</el-button
-        ><el-button @click="login" class="btn">注册</el-button></span
+        ><el-button @click="register" class="btn">注册</el-button></span
       ><span class="item">
         <span @click="mainpage" class="menu">主页</span
         ><span @click="search" class="menu">检索文献</span
@@ -16,12 +16,13 @@
           class="menu"
           v-if="this.$store.state.isLogin === true"
           >个人中心</span
-        ><span
+        >
+        <!-- <span
           @click="collect"
           class="menu"
           v-if="this.$store.state.isLogin === true"
           >我的收藏</span
-        >
+        > -->
       </span>
       <span v-if="this.$store.state.isLogin === true" class="usr"
         ><el-avatar :src="user_avatar" class="ava"></el-avatar
@@ -31,7 +32,7 @@
               >{{ user_name }}<i class="el-icon-arrow-down el-icon--right"></i
             ></span>
             <el-dropdown-menu slot="dropdown">
-              <el-dropdown-item command="person">个人中心</el-dropdown-item>
+              <!-- <el-dropdown-item command="person">个人中心</el-dropdown-item> -->
               <el-dropdown-item command="collect">我的收藏</el-dropdown-item>
               <el-dropdown-item command="history">浏览记录</el-dropdown-item>
               <!-- <el-dropdown-item command="verify">验证邮箱</el-dropdown-item> -->
@@ -56,7 +57,20 @@ export default {
   },
   methods: {
     login() {
-      this.$router.push("/Login");
+      this.$router.push({
+        name: "Login",
+        params: {
+          type: "Login",
+        },
+      });
+    },
+    register() {
+      this.$router.push({
+        name: "Login",
+        params: {
+          type: "register",
+        },
+      });
     },
     mainpage() {
       this.$router.push("/Mainpage");
