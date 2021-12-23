@@ -202,7 +202,7 @@ export default {
   },
   data(){
       return{
-          
+          isUpload:false,
           userid:'',   //当前浏览器里保存的用户id
           portalid:'', //现在点进来的门户的id
           authorid:'',//作者id

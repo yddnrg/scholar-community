@@ -15,7 +15,7 @@
           @click="personal"
           class="menu"
           v-if="this.$store.state.isLogin === true"
-          >个人中心</span
+          >个人门户</span
         >
         <!-- <span
           @click="collect"
