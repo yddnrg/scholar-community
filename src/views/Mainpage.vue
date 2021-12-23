@@ -176,7 +176,10 @@ export default {
     authorClick(row) {
       //ybw改
       var aid = row.authorid;
+      var aname = row.name;
       aid = aid.toString();
+      sessionStorage.setItem("author_id", aid);
+      sessionStorage.setItem("author_name", aname);
       var pid;
       this.$http
         .post("/researchportal/getbyauthorid", {
