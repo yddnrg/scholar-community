@@ -181,12 +181,14 @@ export default {
       var name = author_names.join(",");
       var user_id = window.sessionStorage.getItem("user_id");
       user_id = new Number(user_id);
+      var session_id = window.sessionStorage.getItem("session_id");
       this.$http
         .post("/Collections/addCollections", {
           user_id: user_id,
           paper_id: item.id,
           paper_name: item.title,
           author: name,
+          session_id: session_id,
         })
         .then((res) => {
           if (res.data.success === "true") {

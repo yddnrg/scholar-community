@@ -221,7 +221,7 @@
           <div class="box">
             <div class="remain">剩余审核数: {{ portal_num }}</div>
             <div class="h3">申请人</div>
-            <div class="item">用户姓名: {{ portal.real_name }}</div>
+            <div class="item">用户姓名: {{ portal.research_name }}</div>
             <div class="item">
               用户ID: <span>{{ portal.user_id }}</span>
             </div>
@@ -262,7 +262,7 @@
           <div class="box">
             <div class="remain">剩余审核数: {{ refer_num }}</div>
             <div class="h3">申请人</div>
-            <div class="item">用户姓名: {{ claim_refer.real_name }}</div>
+            <div class="item">用户姓名: {{ claim_refer.research_name }}</div>
             <div class="item">
               用户ID: <span>{{ claim_refer.user_id }}</span>
             </div>
@@ -334,20 +334,20 @@
           <div class="box">
             <div class="remain">剩余审核数: {{ upload_num }}</div>
             <div class="h3">申请人</div>
-            <div class="item">用户姓名: {{ upload.user_name }}</div>
+            <!-- <div class="item">用户姓名: {{ upload.user_name }}</div> -->
             <div class="item">
               用户ID: <span>{{ upload.user_id }}</span>
             </div>
-            <div class="h3">认领文献</div>
+            <div class="h3">上传文献</div>
             <div class="item">
               文献标题:
-              <span> {{ upload.refer_title }}</span>
+              <span> {{ upload.refer.title }}</span>
             </div>
             <div class="item">
               关键字:
               <span
                 class="keyword"
-                v-for="(item, index) in upload.refer_keywords"
+                v-for="(item, index) in upload.refer.keywords"
                 :key="index"
                 >{{ item }}</span
               >
@@ -356,13 +356,13 @@
               作者:
               <span
                 class="keyword"
-                v-for="(item, index) in upload.refer_authors"
+                v-for="(item, index) in upload.refer.authors"
                 :key="index"
                 >{{ item.name }}</span
               >
             </div>
             <div class="item">
-              摘要: <span>{{ upload.refer_abstract }}</span>
+              摘要: <span>{{ upload.refer.abstract }}</span>
             </div>
             <div class="item">
               文献原文:
@@ -438,7 +438,7 @@ export default {
       claim_refer: {
         //认领文献审核信息表单
         user_name: "认领人",
-        real_name: "姓名",
+        research_name: "姓名",
         user_id: 45465,
         refer_id: 456423,
         refer_title: "论文标题jfkd",
@@ -455,7 +455,9 @@ export default {
       upload: {
         //上传文献审核表单
         user_id: "",
-        user_name: "",
+        url: "",
+        apply_id: "",
+        refer: {},
       },
       claim_loading: false,
       btn_claim_reject: false,
@@ -655,7 +657,7 @@ export default {
             apply_id: this.portal.apply_id,
             research_org: this.portal.user_unit,
             avatar: this.portal.image,
-            research_name: this.portal.real_name,
+            research_name: this.portal.research_name,
             research_position: this.portal.user_identity,
             description: this.portal.user_introduction,
             session_id: this.session_id,
@@ -719,14 +721,14 @@ export default {
       this.$http
         .post("/getApplyResearchPortal", { session_id: session_id })
         .then((res) => {
-          // console.log(res);
+          console.log(res);
           if (res.data.success === "true") {
             this.portal.user_id = res.data.user_id;
             this.portal.apply_id = res.data.apply_id;
             this.portal.user_unit = res.data.research_org;
             this.portal.user_identity = res.data.research_position;
             this.portal.user_introduction = res.data.description;
-            this.portal.real_name = res.data.research_name;
+            this.portal.research_name = res.data.research_name;
             this.portal.image = res.data.avatar;
             this.portal_num = res.data.num;
             // this.paper_number = res.data.paper_number;
@@ -751,7 +753,24 @@ export default {
       this.claim_loading = false;
     },
     next_upload() {
-      //TODO
+      this.upload_loading = true;
+      this.$http
+        .post("/getPaperApplication", { session_id: this.session_id })
+        .then((res) => {
+          if (res.data.success === "true") {
+            this.upload.refer = JSON.parse(res.data.paper_content);
+            this.upload_num = res.data.num;
+            this.upload.user_id = res.data.user_id;
+            this.upload.url = res.data.avatar;
+            this.upload.apply_id = res.data.apply_id;
+            this.$message.success(res.data.message);
+            this.btn_upload_reject = true;
+            this.btn_upload_pass = true;
+          } else {
+            this.$message.info(res.data.message);
+          }
+          this.upload_loading = false;
+        });
     },
     change_user_page(page) {},
     change_refer_page(page) {
