@@ -85,13 +85,15 @@ export default {
         })
         .then((res) => {
           if (res.data.success === "true") {
-            this.$message.success(res.data.message);
+            this.$message.success("用户退出!");
             this.$store.commit("logout"); //store清除登录状态
             this.$router.push("/Mainpage");
           }
         })
         .catch((err) => {
-          this.$message.error("网络错误,请稍后再试!");
+          this.$message.success("用户退出!");
+          this.$store.commit("logout"); //store清除登录状态
+          this.$router.push("/Mainpage");
         });
     },
     collect() {

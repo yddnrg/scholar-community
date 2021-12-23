@@ -161,10 +161,11 @@ export default {
       if (
         this.information.url === null ||
         this.information.url === undefined ||
-        this.information.url === ""
+        this.information.url === "" ||
+        this.information.url.length === 0
       ) {
         alert("暂无该文献资源!");
-      } else window.open("http://" + this.information.url, "_blank");
+      } else window.open("http://" + this.information.url[0], "_blank");
     },
     collect(item) {
       //添加收藏
