@@ -78,6 +78,7 @@ export default {
     logout() {
       var session_id = window.sessionStorage.getItem("session_id");
       var user_id = window.sessionStorage.getItem("user_id");
+      user_id = new Number(user_id);
       this.$http
         .post("/user/logout", {
           session_id: session_id,
@@ -120,12 +121,10 @@ export default {
             a = res.data.research_portal_id;
             if (a == "-1") {
               window.sessionStorage.setItem("ifmyself", 1);
-              const { href } = this.$router.resolve("/BlankPortal");
-              window.open(href, "_blank");
+              this.$router.push("/BlankPortal");
             } else {
               window.sessionStorage.setItem("ifmyself", 1);
-              const { href } = this.$router.resolve("/Portal");
-              window.open(href, "_blank");
+              this.$router.push("/Portal");
             }
           }
         })
@@ -143,7 +142,7 @@ export default {
   created() {
     this.$store.commit("initLog"); //可以刷新恢复登录状态
     var id = window.sessionStorage.getItem("user_id");
-    if (id < 0) this.$router.push("/Manage"); //是管理员,push到管理员界面
+    // if (id < 0) this.$router.push("/Manage"); //是管理员,push到管理员界面
     this.user_avatar =
       "http://139.9.128.192:8081/" +
       window.sessionStorage.getItem("user_avatar");
@@ -156,6 +155,7 @@ export default {
 .main {
   min-width: 1500px;
   background-image: url("../assets/imgs/back.png");
+  // background-repeat: repeat-y;
 }
 .header {
   background-color: rgb(255, 255, 255);

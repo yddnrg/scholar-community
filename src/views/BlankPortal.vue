@@ -1,23 +1,8 @@
 <template>
-  <el-container>
-    <el-aside>
-      <div style="text-align: center">
-        <el-row class="tac">
-          <el-col :span="12">
-            <el-menu
-              default-active="2"
-              class="el-menu-vertical-demo"
-              @open="handleOpen"
-              @close="handleClose"
-            >
-            </el-menu>
-          </el-col>
-        </el-row>
-      </div>
-    </el-aside>
-    <el-main>
+  <div class="whole">
+    <div>
       <div class="background">
-        <div>
+        <div style="padding: 20px 0 0 20px">
           <el-breadcrumb>
             <el-breadcrumb-item :to="{ path: '/Mainpage' }"
               >个人主页</el-breadcrumb-item
@@ -38,7 +23,7 @@
             >您已成功申请门户，请静待管理员审核</el-tag
           >
         </div>
-        <div style="position: absolute; top: 55%; left: 45%">
+        <div style="text-align: center">
           <el-button
             type="success"
             icon="el-icon-circle-plus-outline"
@@ -102,12 +87,14 @@
       <div style="height: 50px">
         <el-divider></el-divider>
       </div>
-      <div style="position: relative; width: 1000px; height: 650px">
+      <div
+        style="position: relative; width: 90%; height: 300px; margin: 0 auto"
+      >
         <div class="icon-size">
           <i class="el-icon-location"></i>&nbsp;{{ portalname }}的论文
         </div>
 
-        <div style="width: 1000px; margin: 0 auto;text-align='center';">
+        <div style="width: 90%; margin: 0 auto">
           <el-table
             :data="currentpaper"
             height="460"
@@ -122,12 +109,12 @@
             <el-table-column
               prop="paperauthor"
               label="文献第一作者"
-              width="200"
+              width="160"
             >
             </el-table-column>
-            <el-table-column prop="papertime" label="发表时间" width="200">
+            <el-table-column prop="papertime" label="发表时间" width="160">
             </el-table-column>
-            <el-table-column label="操作" width="200">
+            <el-table-column label="操作" width="160">
               <template slot-scope="scope">
                 <el-button
                   @click="turnpaper(scope.row)"
@@ -148,17 +135,7 @@
           </el-table>
         </div>
 
-        <div
-          class="block"
-          style="
-            text-align: center;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            margin-top: 200px;
-            margin-left: -150px;
-          "
-        >
+        <div class="block" style="margin: 20px auto; text-align: center">
           <el-pagination
             background
             layout="prev, pager, next"
@@ -171,8 +148,8 @@
           </el-pagination>
         </div>
       </div>
-    </el-main>
-  </el-container>
+    </div>
+  </div>
 </template>
 
 <script>
@@ -188,10 +165,10 @@ export default {
     } else {
       this.ifmyself = false;
     }
-
+    this.authorid = this.authorid.toString();
     this.$http
       .post("/getPaperByAuthorId", {
-        id: this.authorid.toString(),
+        id: this.authorid,
       })
       .then((res) => {
         //根据authorid，要来对应的文章列表
@@ -230,6 +207,7 @@ export default {
   },
   data() {
     return {
+      imgurl: "",
       authorid: "",
       userid: "", //当前浏览器里保存的用户id
       portalname: "施东成", //门户主人的姓名
@@ -446,6 +424,16 @@ export default {
 </script>
 
 <style scoped>
+.whole {
+  background-color: #ffffff;
+  font-family: "Microsoft YaHei";
+  min-width: 700px;
+  box-shadow: 0 0 6px rgba(207, 216, 221, 0.63),
+    0 4px 6px rgba(207, 216, 221, 0.63);
+  width: 75%;
+  margin: 0 auto;
+  height: 1220px;
+}
 .background {
   background-image: url("../assets/imgs/blkp.jpg");
   background-repeat: no-repeat;
