@@ -180,7 +180,7 @@
             v-for="(author, index) in item.authors"
             :key="index"
             v-if="index < 3"
-            @click="watch_author(author.name)"
+            @click="watch_author(author.name, author.org)"
           >
             {{ author.name }} </span
           ><span class="date">{{ item.year }}年</span>
@@ -470,7 +470,6 @@ export default {
       this.$http
         .post("/search", this.last_search)
         .then((res) => {
-          // console.log(res);
           this.search_result = this.clone(res.data.result);
           this.total_result = res.data.amount;
           // console.log(this.total_result);
@@ -602,21 +601,43 @@ export default {
       this.select = "keywords";
       this.search();
     },
-    watch_author(author_name) {
+    async watch_author(author_name, author_org) {
       //TODO:跳转作者的个人门户
       var pid;
-      this.$http
+      var aname = author_name;
+      var aorg = author_org;
+      var aid;
+
+      await this.$http
+        .post("/getAuthorId", {
+          name: aname,
+          org: aorg,
+        })
+        .then((res) => {
+          if (res.data.result.length == 0) {
+          } else {
+            aid = res.data.result[0].id; //很多authorid是空值
+          }
+        })
+        .catch((err) => {
+          this.$message.error("暂时无该作者文章列表");
+        });
+      await this.$http
         .post("/researchportal/getbyname", {
-          research_name: author_name,
+          research_name: aname,
         })
         .then((res) => {
           if (res.data.message === "not found") {
             window.sessionStorage.setItem("ifmyself", 0);
+            window.sessionStorage.setItem("author_id", aid);
+            window.sessionStorage.setItem("author_name", aname);
             const { href } = this.$router.resolve("/BlankPortal");
             window.open(href, "_blank");
           } else {
             pid = res.data.list.research_portal_id;
             window.sessionStorage.setItem("portal_id", pid);
+            window.sessionStorage.setItem("author_id", aid);
+            window.sessionStorage.setItem("author_name", aname);
             window.sessionStorage.setItem("ifmyself", 0);
             const { href } = this.$router.resolve("/Portal");
             window.open(href, "_blank");
