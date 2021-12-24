@@ -23,7 +23,7 @@
             >您已成功申请门户，请静待管理员审核</el-tag
           >
         </div>
-        <div style="position: absolute; top: 55%; left: 45%">
+        <div style="text-align: center">
           <el-button
             type="success"
             icon="el-icon-circle-plus-outline"

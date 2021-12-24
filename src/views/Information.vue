@@ -107,6 +107,7 @@ export default {
   data() {
     return {
       id: "", //论文id
+      isCollect: false, //标记收藏
       information: {},
       relative: {}, //相关文献推荐
       dialog: false,
@@ -139,6 +140,10 @@ export default {
         this.$message.info("请先登录再收藏!");
         return;
       }
+      if (this.isCollect === true) {
+        this.$message.info("您已收藏过了!");
+        return;
+      }
       var author_names = [];
       for (var i = 0; i < item.authors.length; i++) {
         author_names.push(item.authors[i].name);
@@ -158,6 +163,7 @@ export default {
         .then((res) => {
           if (res.data.success === "true") {
             this.$message.success("收藏成功!");
+            this.isCollect = true;
           } else {
             this.$message.error(res.data.message);
           }
