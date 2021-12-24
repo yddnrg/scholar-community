@@ -2,7 +2,7 @@
   <div class="whole">
     <div class="title">
       {{ information.title }}
-      <!-- <span class="claim" @click="claim_refer">[认领该文献]</span> -->
+      <span class="claim" @click="claim_refer">[认领该文献]</span>
     </div>
     <div class="btn_group">
       <div class="button" @click="read">
@@ -93,46 +93,10 @@
         >
       </el-tabs>
     </div>
-    <el-dialog title="请输入您的信息" :visible.sync="dialog" width="50%">
-      <div>
-        <el-form ref="applyForm" :model="claim" label-width="80px">
-          <el-form-item label="您的姓名">
-            <el-input v-model="claim.real_name"></el-input>
-          </el-form-item>
-          <el-form-item label="您的身份">
-            <el-radio-group v-model="claim.user_identity">
-              <el-radio label="高校学生"></el-radio>
-              <el-radio label="高校教师"></el-radio>
-              <el-radio label="研究所科研人员"></el-radio>
-            </el-radio-group>
-          </el-form-item>
-          <el-form-item label="您的单位">
-            <el-input v-model="claim.user_unit"></el-input>
-          </el-form-item>
-          <el-form-item label="个人简介">
-            <el-input
-              type="textarea"
-              v-model="claim.user_introduction"
-              placeholder="请输入内容"
-              :autosize="{ minRows: 5, maxRows: 10 }"
-            ></el-input>
-          </el-form-item>
-        </el-form>
-        <div style="margin-left: 80px">
-          <el-upload
-            action="string"
-            :http-request="uploadFile"
-            :limit="1"
-            :show-file-list="false"
-          >
-            <el-button size="small" type="primary">上传材料</el-button>
-            <div slot="tip" class="el-upload__tip">文件大小不超过4M</div>
-          </el-upload>
-        </div>
-      </div>
+    <el-dialog title="请确认您要认领此文献" :visible.sync="dialog" width="50%">
       <div slot="footer" class="dialog-footer" style="text-align: center">
         <el-button type="info" @click="dialog = false">取 消</el-button>
-        <el-button type="success" @click="submit_claim">提 交</el-button>
+        <el-button type="success" @click="submit_claim">确 认</el-button>
       </div>
     </el-dialog>
   </div>
@@ -146,13 +110,13 @@ export default {
       information: {},
       relative: {}, //相关文献推荐
       dialog: false,
-      claim: {
-        real_name: "",
-        user_identity: "",
-        user_unit: "",
-        user_introduction: "",
-        avatar: "",
-      },
+      // claim: {
+      //   user_name: "",
+      //   user_identity: "",
+      //   user_unit: "",
+      //   user_introduction: "",
+      //   avatar: "",
+      // },
     };
   },
   methods: {
@@ -204,33 +168,30 @@ export default {
     },
     claim_refer() {
       if (this.$store.state.isLogin == false) {
-        this.$message.info("请先登录账号!");
+        this.$message.info("请先登录账号,再认领该文献!");
         return;
       }
       this.dialog = true;
     },
     submit_claim() {
-      if (this.claim.real_name == "") {
-        this.$message.info("请填写您的姓名!");
-        return;
-      }
-      if (this.claim.user_identity == "") {
-        this.$message.info("请填写您的身份!");
-        return;
-      }
-      if (this.claim.user_unit == "") {
-        this.$message.info("请填写您的单位!");
-        return;
-      }
-      if (this.claim.user_introduction == "") {
-        this.$message.info("请填写简介!");
-        return;
-      }
-      if (this.claim.avatar == "") {
-        this.$message.info("请上传证明材料!");
-        return;
-      }
-      //TODO:上传认领信息
+      var user_id = new Number(window.sessionStorage.getItem("user_id"));
+      // var portal_id = window.sessionStorage.getItem("portal_id");
+      var session_id = window.sessionStorage.getItem("session_id");
+      this.$http
+        .post("/user/researcherGetPaper", {
+          //TODO
+          user_id: user_id,
+          session_id: session_id,
+          paper_id: this.information.id,
+        })
+        .then((res) => {
+          if (res.data.success == "true") {
+            this.$message.success("申请认领成功,等待管理员审核!");
+            this.dialog = false;
+          } else {
+            this.$message.info(res.data.message);
+          }
+        });
       this.dialog = false;
     },
     search(keyword) {

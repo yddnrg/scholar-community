@@ -258,11 +258,11 @@
             </div>
           </div>
         </el-tab-pane>
-        <!-- <el-tab-pane label="认领文献审核">
+        <el-tab-pane label="认领文献审核">
           <div class="box">
             <div class="remain">剩余审核数: {{ refer_num }}</div>
             <div class="h3">申请人</div>
-            <div class="item">用户姓名: {{ claim_refer.research_name }}</div>
+            <!-- <div class="item">用户姓名: {{ claim_refer.research_name }}</div> -->
             <div class="item">
               用户ID: <span>{{ claim_refer.user_id }}</span>
             </div>
@@ -329,7 +329,7 @@
               >
             </div>
           </div>
-        </el-tab-pane> -->
+        </el-tab-pane>
         <el-tab-pane label="上传文献审核">
           <div class="box">
             <div class="remain">剩余审核数: {{ upload_num }}</div>
@@ -444,22 +444,7 @@ export default {
       portal_num: 0, //剩余门户审核数
       portal: {}, //认领门户审核信息表单
       refer_num: 0, //剩余文献审核数
-      claim_refer: {
-        //认领文献审核信息表单
-        user_name: "认领人",
-        research_name: "姓名",
-        user_id: 45465,
-        refer_id: 456423,
-        refer_title: "论文标题jfkd",
-        refer_keywords: ["fjdkfj", "jfdlfjld", "jfsfj", "fjdkfj121"],
-        refer_abstract: "sfdsjflskdflksdjfffffffsdlfkj",
-        refer_authors: [
-          { name: "作者1", aid: 1495 },
-          { name: "rflkjfkd", aid: 895323 },
-          { name: "作者51", aid: 144795 },
-          { name: "作者75", aid: 7755495 },
-        ],
-      },
+      claim_refer: {}, //认领文献审核信息表单
       upload_num: 0,
       upload: {
         //上传文献审核表单
@@ -488,7 +473,7 @@ export default {
       this.$router.push("/Mainpage");
     } else {
       this.next_portal();
-      // this.next_claim();
+      this.next_claim();
       this.next_upload();
     }
   },
@@ -751,21 +736,19 @@ export default {
             }
           });
       }
-
-      // this.next_claim();
     },
-    // check_upload(isPass) {
-    //   this.btn_upload_reject = false;
-    //   this.btn_upload_pass = false;
-    //   if (isPass) {
-    //     this.$http.post("/addpaper", {}).then((res) => {
-    //       //添加成功
-    //       //TODO
-    //     });
-    //   } else {
-    //     //TODO
-    //   }
-    // },
+    check_claim(isPass) {
+      this.btn_claim_reject = false;
+      this.btn_claim_pass = false;
+      if (isPass) {
+        this.$http.post("", {}).then((res) => {
+          //添加成功
+          //TODO
+        });
+      } else {
+        //TODO
+      }
+    },
     next_portal() {
       //请求下一个门户申请
       this.claim_loading = true;
@@ -801,6 +784,7 @@ export default {
     next_claim() {
       this.claim_loading = true;
       //TODO
+      this.$http.post("", { session_id: this.session_id }).then((res) => {});
       this.btn_claim_reject = true;
       this.btn_claim_pass = true;
       this.claim_loading = false;
@@ -817,6 +801,7 @@ export default {
             this.upload.url = res.data.avatar;
             this.upload.apply_id = res.data.apply_id;
             this.$message.success("获取到新的上传文献审核!");
+            console.log(this.upload);
             this.btn_upload_reject = true;
             this.btn_upload_pass = true;
           } else {

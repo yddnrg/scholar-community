@@ -1,35 +1,15 @@
 <template>
-  <el-container>
-    <el-aside>
-      <div style="text-align: center">
-        <el-row class="tac">
-          <el-col :span="12">
-            <el-menu
-              default-active="2"
-              class="el-menu-vertical-demo"
-              @open="handleOpen"
-              @close="handleClose"
-            >
-            </el-menu>
-          </el-col>
-        </el-row>
-      </div>
-    </el-aside>
-    <el-main>
+  <div class="whole">
+    <div>
       <div
         style="
           position: relative;
-          width: 1000px;
+          width: 100%;
           height: 750px;
           background-color: rgba(255, 255, 255, 0.8);
         "
       >
-        <div>
-          <el-breadcrumb>
-            <el-breadcrumb-item></el-breadcrumb-item>
-            <el-breadcrumb-item></el-breadcrumb-item>
-          </el-breadcrumb>
-        </div>
+        <div style="height: 25px"></div>
         <div style="text-align: center">
           <el-avatar
             :size="200"
@@ -124,7 +104,9 @@
       <div style="height: 50px">
         <el-divider></el-divider>
       </div>
-      <div style="position: relative; width: 1000px; height: 650px">
+      <div
+        style="position: relative; width: 90%; height: 300px; margin: 0 auto"
+      >
         <div class="icon-size">
           <i class="el-icon-location"></i>&nbsp;{{ portalname }}的论文
           &nbsp;&nbsp;&nbsp;
@@ -133,7 +115,7 @@
           >
         </div>
 
-        <div style="width: 1000px; margin: 0 auto">
+        <div style="width: 90%; margin: 0 auto">
           <el-table
             :data="currentpaper"
             height="460"
@@ -148,12 +130,12 @@
             <el-table-column
               prop="paperauthor"
               label="文献第一作者"
-              width="200"
+              width="160"
             >
             </el-table-column>
-            <el-table-column prop="papertime" label="发表时间" width="200">
+            <el-table-column prop="papertime" label="发表时间" width="160">
             </el-table-column>
-            <el-table-column label="操作" width="200">
+            <el-table-column label="操作" width="160">
               <template slot-scope="scope">
                 <el-button
                   @click="turnpaper(scope.row)"
@@ -174,17 +156,7 @@
           </el-table>
         </div>
 
-        <div
-          class="block"
-          style="
-            text-align: center;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            margin-top: 200px;
-            margin-left: -150px;
-          "
-        >
+        <div class="block" style="margin: 20px auto; text-align: center">
           <el-pagination
             background
             layout="prev, pager, next"
@@ -195,7 +167,7 @@
           </el-pagination>
         </div>
       </div>
-    </el-main>
+    </div>
     <el-dialog title="请输入文献信息" :visible.sync="isUpload" width="50%">
       <div>
         <el-form ref="applyForm" :model="upload" label-width="80px">
@@ -249,7 +221,7 @@
         <el-button type="success" @click="submit_upload">提 交</el-button>
       </div>
     </el-dialog>
-  </el-container>
+  </div>
 </template>
 
 <script>
@@ -267,6 +239,7 @@ export default {
         research_portal_id: this.portalid,
       })
       .then((res) => {
+        console.log(res);
         if (res.data.success === "true") {
           this.$message.success(res.data.message);
           //根据portalid，要来对应的portalname、imgurl、introduction和papertotal
@@ -427,6 +400,7 @@ export default {
         item.name = authors[i];
         this.upload.authorList.push(item);
       }
+      this.upload.authorList[0].id = this.authorid;
       this.upload.keywordList = this.upload.keywordList.split(" ");
       this.upload = JSON.stringify(this.upload);
       this.$refs.upload_file.submit();
@@ -690,8 +664,22 @@ export default {
 </script>
 
 <style lang="less" scoped>
+body {
+  overflow: hidden;
+}
+
+.whole {
+  background-color: #ffffff;
+  font-family: "Microsoft YaHei";
+  min-width: 700px;
+  box-shadow: 0 0 6px rgba(207, 216, 221, 0.63),
+    0 4px 6px rgba(207, 216, 221, 0.63);
+  width: 75%;
+  margin: 0 auto;
+  height: 1420px;
+}
 .box-card {
-  width: 500px;
+  width: 100%;
   height: 400px;
   padding: 15px;
   text-align: center;
