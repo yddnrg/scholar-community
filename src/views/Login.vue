@@ -27,7 +27,7 @@
                   <el-input
                     v-model="loginForm.username"
                     prefix-icon="el-icon-user-solid"
-                    placeholder="请输入用户名或邮箱"
+                    placeholder="请输入用户名"
                   ></el-input>
                 </el-form-item>
                 <el-form-item label="密码" class="in" prop="password">
@@ -235,6 +235,10 @@ export default {
                 "user_avatar",
                 res.data.user_avatar
               ); //储存头像
+              this.$store.commit(
+                "edit_avatar",
+                "http://139.9.128.192:8081/" + res.data.user_avatar
+              );
               window.sessionStorage.setItem("session_id", res.data.session_id); //储存session_id
               window.sessionStorage.setItem(
                 "portal_id",

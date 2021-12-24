@@ -25,7 +25,7 @@
         > -->
       </span>
       <span v-if="this.$store.state.isLogin === true" class="usr"
-        ><el-avatar :src="user_avatar" class="ava"></el-avatar
+        ><el-avatar :src="this.$store.state.avatar_url" class="ava"></el-avatar
         ><span class="name"
           ><el-dropdown @command="handleCommand">
             <span class="el-dropdown-link dropdown"
@@ -146,6 +146,7 @@ export default {
     this.user_avatar =
       "http://139.9.128.192:8081/" +
       window.sessionStorage.getItem("user_avatar");
+    console.log(this.user_avatar);
     this.user_name = window.sessionStorage.getItem("user_name");
   },
 };
