@@ -121,12 +121,10 @@ export default {
             a = res.data.research_portal_id;
             if (a == "-1") {
               window.sessionStorage.setItem("ifmyself", 1);
-              const { href } = this.$router.resolve("/BlankPortal");
-              window.open(href, "_blank");
+              this.$router.push("/BlankPortal");
             } else {
               window.sessionStorage.setItem("ifmyself", 1);
-              const { href } = this.$router.resolve("/Portal");
-              window.open(href, "_blank");
+              this.$router.push("/Portal");
             }
           }
         })

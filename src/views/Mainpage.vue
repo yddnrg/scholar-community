@@ -68,7 +68,7 @@
 
           <el-table :data="paperdata.slice(0, 5)">
             <el-table-column label="排名" width="50" type="index">
-            </el-table-column> 
+            </el-table-column>
             <el-table-column label="标题" prop="title" width="200" class="tit">
             </el-table-column>
             <el-table-column label="引用量" prop="citations" width="100">
@@ -190,12 +190,10 @@ export default {
             pid = res.data.research_portal.research_portal_id;
             window.sessionStorage.setItem("portal_id", pid);
             window.sessionStorage.setItem("ifmyself", 0);
-            const { href } = this.$router.resolve("/Portal");
-            window.open(href, "_blank");
+            this.$router.push("/Portal");
           } else {
             window.sessionStorage.setItem("ifmyself", 0);
-            const { href } = this.$router.resolve("/BlankPortal");
-            window.open(href, "_blank");
+            this.$router.push("/BlankPortal");
           }
         })
         .catch((err) => {
@@ -334,7 +332,7 @@ export default {
   line-height: 35px;
   color: #666666;
 }
-.tit{
+.tit {
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;

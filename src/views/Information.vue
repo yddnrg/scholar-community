@@ -35,7 +35,7 @@
         class="author"
         v-for="(author, index) in information.authors"
         :key="index"
-        @click="watch_author(author.name)"
+        @click="watch_author(author.name, author.id)"
         >{{ author.name }}</span
       >
     </div>
@@ -225,24 +225,27 @@ export default {
       });
       document.body.removeChild(cInput);
     },
-    watch_author(name) {
+    watch_author(name, id) {
       //TODO:通过作者名查看门户
       var pid;
+      var aname = name;
+      var aid = id;
+      sessionStorage.setItem("author_id", aid);
+      sessionStorage.setItem("author_name", aname);
+
       this.$http
-        .post("/researchportal/getbyname", {
-          research_name: name,
+        .post("/researchportal/getbyauthorid", {
+          author_id: aid,
         })
         .then((res) => {
-          if (res.data.message === "not found") {
-            window.sessionStorage.setItem("ifmyself", 0);
-            const { href } = this.$router.resolve("/BlankPortal");
-            window.open(href, "_blank");
-          } else {
-            pid = res.data.list.research_portal_id;
+          if (res.data.success === "true") {
+            pid = res.data.research_portal.research_portal_id;
             window.sessionStorage.setItem("portal_id", pid);
             window.sessionStorage.setItem("ifmyself", 0);
-            const { href } = this.$router.resolve("/Portal");
-            window.open(href, "_blank");
+            this.$router.push("/Portal");
+          } else {
+            window.sessionStorage.setItem("ifmyself", 0);
+            this.$router.push("/BlankPortal");
           }
         })
         .catch((err) => {

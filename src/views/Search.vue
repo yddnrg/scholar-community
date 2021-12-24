@@ -631,15 +631,14 @@ export default {
             window.sessionStorage.setItem("ifmyself", 0);
             window.sessionStorage.setItem("author_id", aid);
             window.sessionStorage.setItem("author_name", aname);
-            const { href } = this.$router.resolve("/BlankPortal");
-            window.open(href, "_blank");
+            this.$router.push("/BlankPortal");
           } else {
             pid = res.data.list.research_portal_id;
             window.sessionStorage.setItem("portal_id", pid);
             window.sessionStorage.setItem("author_id", aid);
             window.sessionStorage.setItem("author_name", aname);
             window.sessionStorage.setItem("ifmyself", 0);
-            const { href } = this.$router.resolve("/Portal");
+            this.$router.push("/Portal");
             window.open(href, "_blank");
           }
         })
