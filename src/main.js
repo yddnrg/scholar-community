@@ -13,8 +13,8 @@ Vue.config.productionTip = false
 Vue.use(ElementUI)
 
 Vue.prototype.$http = axios//配置http请求
-axios.defaults.baseURL = 'http://139.9.128.192:8081/'//请求路径
-//axios.defaults.baseURL = 'http://3956w07c04.wicp.vip:31226/'//请求路径
+// axios.defaults.baseURL = 'http://139.9.128.192:8081/'//请求路径
+axios.defaults.baseURL = 'http://3956w07c04.wicp.vip:31226/'//请求路径
 // axios.defaults.baseURL = 'http://localhost:8080/'
 axios.defaults.withCredentials = true
 Vue.config.productionTip = false

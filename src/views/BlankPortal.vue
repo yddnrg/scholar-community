@@ -173,10 +173,10 @@ export default {
     } else {
       this.ifmyself = false;
     }
-
+    this.authorid = this.authorid.toString();
     this.$http
       .post("/getPaperByAuthorId", {
-        id: this.authorid.toString(),
+        id: this.authorid,
       })
       .then((res) => {
         //根据authorid，要来对应的文章列表
@@ -215,6 +215,7 @@ export default {
   },
   data() {
     return {
+      imgurl: "",
       authorid: "",
       userid: "", //当前浏览器里保存的用户id
       portalname: "施东成", //门户主人的姓名
