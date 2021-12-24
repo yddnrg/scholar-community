@@ -509,10 +509,6 @@ export default {
         });
     }, //在结果中搜索
     advance_search() {
-      if (Object.keys(this.last_advanceSearch).length === 0) {
-        this.$message.info("请先检索一次!");
-        return;
-      }
       this.loading = true;
       this.last_search_type = 2;
       if (
@@ -541,6 +537,10 @@ export default {
         });
     }, //高级搜索
     advance_search_in_result() {
+      if (Object.keys(this.last_advanceSearch).length === 0) {
+        this.$message.info("请先检索一次!");
+        return;
+      }
       this.loading = true;
       var cur_cond = this.get_advance_cond();
       this.$http
