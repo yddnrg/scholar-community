@@ -552,7 +552,25 @@ export default {
       this.drawer = false;
     },
     saveedit_intro() {
-      alert("已保存!");
+      var sid = sessionStorage.getItem("session_id");
+      var uid = parseInt(this.userid);
+      var pid = parseInt(this.portalid);
+      sid = sid.toString();
+      this.$http
+        .post("/user/updateResearcherDetial", {
+          session_id: sid,
+          user_id: uid,
+          portal_id: pid,
+          description: this.introduction,
+        })
+        .then((res) => {
+          if (res.data.success === "true") {
+            this.$message.success("修改成功!");
+          } else this.$message.error(res.data.message);
+        })
+        .catch((err) => {
+          this.$message.error("修改失败,请稍后再试!");
+        });
       //向后端传修改后的个人简介
       this.drawer = false;
     },
@@ -564,11 +582,6 @@ export default {
     deletepaper(row) {
       this.$alert("您正在删除文章", "warning", {
         confirmButtonText: "确定",
-        callback: (action) => {
-          this.$message({
-            type: "info",
-          });
-        },
       });
       var pid = row.paperid;
       var i = 0,
