@@ -87,12 +87,14 @@
       <div style="height: 50px">
         <el-divider></el-divider>
       </div>
-      <!-- <div style="position: relative; width: 1000px; height: 650px">
+      <div
+        style="position: relative; width: 90%; height: 300px; margin: 0 auto"
+      >
         <div class="icon-size">
           <i class="el-icon-location"></i>&nbsp;{{ portalname }}的论文
         </div>
 
-        <div style="width: 1000px; margin: 0 auto;text-align='center';">
+        <div style="width: 90%; margin: 0 auto">
           <el-table
             :data="currentpaper"
             height="460"
@@ -107,12 +109,12 @@
             <el-table-column
               prop="paperauthor"
               label="文献第一作者"
-              width="200"
+              width="160"
             >
             </el-table-column>
-            <el-table-column prop="papertime" label="发表时间" width="200">
+            <el-table-column prop="papertime" label="发表时间" width="160">
             </el-table-column>
-            <el-table-column label="操作" width="200">
+            <el-table-column label="操作" width="160">
               <template slot-scope="scope">
                 <el-button
                   @click="turnpaper(scope.row)"
@@ -133,17 +135,7 @@
           </el-table>
         </div>
 
-        <div
-          class="block"
-          style="
-            text-align: center;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            margin-top: 200px;
-            margin-left: -150px;
-          "
-        >
+        <div class="block" style="margin: 20px auto; text-align: center">
           <el-pagination
             background
             layout="prev, pager, next"
@@ -155,7 +147,7 @@
           >
           </el-pagination>
         </div>
-      </div> -->
+      </div>
     </div>
   </div>
 </template>
@@ -440,7 +432,7 @@ export default {
     0 4px 6px rgba(207, 216, 221, 0.63);
   width: 75%;
   margin: 0 auto;
-  height: 650px;
+  height: 1220px;
 }
 .background {
   background-image: url("../assets/imgs/blkp.jpg");
