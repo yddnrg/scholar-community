@@ -157,8 +157,8 @@ export default {
         { value: "abst", label: "摘要" },
         { value: "doi", label: "DOI" },
       ],
-      paperdata: "",
-      authordata: "",
+      paperdata: [],
+      authordata: [],
       titlenum: 5,
       typenum: 5,
     };

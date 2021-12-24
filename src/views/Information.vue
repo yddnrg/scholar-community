@@ -301,6 +301,7 @@ export default {
       //上传材料
       // TODO:
       var user_id = window.sessionStorage.getItem("user_id");
+      user_id = new Number(user_id);
       const formData = new FormData();
       formData.set("avatar", params.file);
       formData.set("user_id", user_id);
