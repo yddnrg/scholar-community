@@ -1,23 +1,8 @@
 <template>
-  <el-container>
-    <el-aside>
-      <div style="text-align: center">
-        <el-row class="tac">
-          <el-col :span="12">
-            <el-menu
-              default-active="2"
-              class="el-menu-vertical-demo"
-              @open="handleOpen"
-              @close="handleClose"
-            >
-            </el-menu>
-          </el-col>
-        </el-row>
-      </div>
-    </el-aside>
-    <el-main>
+  <div class="whole">
+    <div>
       <div class="background">
-        <div>
+        <div style="padding: 20px 0 0 20px">
           <el-breadcrumb>
             <el-breadcrumb-item :to="{ path: '/Mainpage' }"
               >个人主页</el-breadcrumb-item
@@ -102,7 +87,7 @@
       <div style="height: 50px">
         <el-divider></el-divider>
       </div>
-      <div style="position: relative; width: 1000px; height: 650px">
+      <!-- <div style="position: relative; width: 1000px; height: 650px">
         <div class="icon-size">
           <i class="el-icon-location"></i>&nbsp;{{ portalname }}的论文
         </div>
@@ -170,9 +155,9 @@
           >
           </el-pagination>
         </div>
-      </div>
-    </el-main>
-  </el-container>
+      </div> -->
+    </div>
+  </div>
 </template>
 
 <script>
@@ -446,6 +431,16 @@ export default {
 </script>
 
 <style scoped>
+.whole {
+  background-color: #ffffff;
+  font-family: "Microsoft YaHei";
+  min-width: 700px;
+  box-shadow: 0 0 6px rgba(207, 216, 221, 0.63),
+    0 4px 6px rgba(207, 216, 221, 0.63);
+  width: 75%;
+  margin: 0 auto;
+  height: 650px;
+}
 .background {
   background-image: url("../assets/imgs/blkp.jpg");
   background-repeat: no-repeat;

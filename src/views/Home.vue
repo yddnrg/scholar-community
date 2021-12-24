@@ -78,6 +78,7 @@ export default {
     logout() {
       var session_id = window.sessionStorage.getItem("session_id");
       var user_id = window.sessionStorage.getItem("user_id");
+      user_id = new Number(user_id);
       this.$http
         .post("/user/logout", {
           session_id: session_id,
