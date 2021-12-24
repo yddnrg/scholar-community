@@ -190,10 +190,12 @@ export default {
             pid = res.data.research_portal.research_portal_id;
             window.sessionStorage.setItem("portal_id", pid);
             window.sessionStorage.setItem("ifmyself", 0);
-            this.$router.push("/Portal");
+            const { href } = this.$router.resolve("/Portal");
+            window.open(href, "_blank");
           } else {
             window.sessionStorage.setItem("ifmyself", 0);
-            this.$router.push("/BlankPortal");
+            const { href } = this.$router.resolve("/BlankPortal");
+            window.open(href, "_blank");
           }
         })
         .catch((err) => {

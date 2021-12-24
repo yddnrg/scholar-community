@@ -509,6 +509,10 @@ export default {
         });
     }, //在结果中搜索
     advance_search() {
+      if (Object.keys(this.last_advanceSearch).length === 0) {
+        this.$message.info("请先检索一次!");
+        return;
+      }
       this.loading = true;
       this.last_search_type = 2;
       if (
@@ -537,10 +541,6 @@ export default {
         });
     }, //高级搜索
     advance_search_in_result() {
-      if (Object.keys(this.last_advanceSearch).length === 0) {
-        this.$message.info("请先检索一次!");
-        return;
-      }
       this.loading = true;
       var cur_cond = this.get_advance_cond();
       this.$http
@@ -631,14 +631,15 @@ export default {
             window.sessionStorage.setItem("ifmyself", 0);
             window.sessionStorage.setItem("author_id", aid);
             window.sessionStorage.setItem("author_name", aname);
-            this.$router.push("/BlankPortal");
+            const { href } = this.$router.resolve("/BlankPortal");
+            window.open(href, "_blank");
           } else {
             pid = res.data.list.research_portal_id;
             window.sessionStorage.setItem("portal_id", pid);
             window.sessionStorage.setItem("author_id", aid);
             window.sessionStorage.setItem("author_name", aname);
             window.sessionStorage.setItem("ifmyself", 0);
-            this.$router.push("/Portal");
+            const { href } = this.$router.resolve("/Portal");
             window.open(href, "_blank");
           }
         })
