@@ -180,7 +180,7 @@
             v-for="(author, index) in item.authors"
             :key="index"
             v-if="index < 3"
-            @click="watch_author(author.name, author.org)"
+            @click="watch_author(author.name, author.org, author.id)"
           >
             {{ author.name }} </span
           ><span class="date">{{ item.year }}年</span>
@@ -601,51 +601,40 @@ export default {
       this.select = "keywords";
       this.search();
     },
-    async watch_author(author_name, author_org) {
+    async watch_author(author_name, author_org, author_id) {
       //TODO:跳转作者的个人门户
       var pid;
       var aname = author_name;
       var aorg = author_org;
-      var aid;
+      var aid = author_id;
 
-      await this.$http
-        .post("/getAuthorId", {
-          name: aname,
-          org: aorg,
-        })
-        .then((res) => {
-          if (res.data.result.length == 0) {
-          } else {
-            aid = res.data.result[0].id; //很多authorid是空值
-          }
-        })
-        .catch((err) => {
-          this.$message.error("暂时无该作者文章列表");
-        });
-      await this.$http
-        .post("/researchportal/getbyname", {
-          research_name: aname,
-        })
-        .then((res) => {
-          if (res.data.message === "not found") {
-            window.sessionStorage.setItem("ifmyself", 0);
-            window.sessionStorage.setItem("author_id", aid);
-            window.sessionStorage.setItem("author_name", aname);
-            const { href } = this.$router.resolve("/BlankPortal");
-            window.open(href, "_blank");
-          } else {
-            pid = res.data.list.research_portal_id;
-            window.sessionStorage.setItem("portal_id", pid);
-            window.sessionStorage.setItem("author_id", aid);
-            window.sessionStorage.setItem("author_name", aname);
-            window.sessionStorage.setItem("ifmyself", 0);
-            const { href } = this.$router.resolve("/Portal");
-            window.open(href, "_blank");
-          }
-        })
-        .catch((err) => {
-          this.$message.error("网络错误,请稍后再试!");
-        });
+      if (author_id == null || author_id == "") {
+        alert("该用户暂无门户");
+      } else {
+        sessionStorage.setItem("author_id", aid);
+        sessionStorage.setItem("author_name", aname);
+
+        this.$http
+          .post("/researchportal/getbyauthorid", {
+            author_id: aid,
+          })
+          .then((res) => {
+            if (res.data.success === "true") {
+              pid = res.data.research_portal.research_portal_id;
+              window.sessionStorage.setItem("portal_id", pid);
+              window.sessionStorage.setItem("ifmyself", 0);
+              const { href } = this.$router.resolve("/Portal");
+              window.open(href, "_blank");
+            } else {
+              window.sessionStorage.setItem("ifmyself", 0);
+              const { href } = this.$router.resolve("/BlankPortal");
+              window.open(href, "_blank");
+            }
+          })
+          .catch((err) => {
+            this.$message.error("网络错误,请稍后再试!");
+          });
+      }
     },
     collect(item) {
       //添加收藏
