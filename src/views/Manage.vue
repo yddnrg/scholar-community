@@ -631,35 +631,38 @@ export default {
       this.btn_portal_pass = false;
       if (isPass) {
         //通过
-        const { data } = await this.$http.post("/getAuthorId", {
-          name: this.portal.research_name,
-          org: this.portal.user_unit,
-        });
-        var d = data.result[0];
-        var author_id = d.id;
-        var paper_number = d.n_pubs;
-        var references_number = d.n_citation;
         this.$http
-          .post("/addResearchPortal", {
-            user_id: this.portal.user_id,
-            apply_id: this.portal.apply_id,
-            research_org: this.portal.user_unit,
-            avatar: this.portal.image,
-            research_name: this.portal.research_name,
-            research_position: this.portal.user_identity,
-            description: this.portal.user_introduction,
-            session_id: this.session_id,
-            author_id: author_id,
-            paper_number: paper_number,
-            references_number: references_number,
+          .post("/getAuthorId", {
+            name: this.portal.research_name,
+            org: this.portal.user_unit,
           })
           .then((res) => {
-            if (res.data.success === "true") {
-              this.$message.success("提交成功!");
-              // this.next_portal();
-            } else {
-              this.$message.error(res.data.message);
-            }
+            var d = res.data.result[0];
+            var author_id = d.id;
+            var paper_number = d.n_pubs;
+            var references_number = d.n_citation;
+            this.$http
+              .post("/addResearchPortal", {
+                user_id: this.portal.user_id,
+                apply_id: this.portal.apply_id,
+                research_org: this.portal.user_unit,
+                avatar: this.portal.image,
+                research_name: this.portal.research_name,
+                research_position: this.portal.user_identity,
+                description: this.portal.user_introduction,
+                session_id: this.session_id,
+                author_id: author_id,
+                paper_number: paper_number,
+                references_number: references_number,
+              })
+              .then((res) => {
+                if (res.data.success === "true") {
+                  this.$message.success("提交成功!");
+                  // this.next_portal();
+                } else {
+                  this.$message.error(res.data.message);
+                }
+              });
           });
       } else {
         //拒绝
