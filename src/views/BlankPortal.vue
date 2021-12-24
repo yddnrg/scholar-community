@@ -224,14 +224,7 @@ export default {
       ifget: false, //是否认领了门户，true是，false否
       papertotal: 21,
       currentpage: 1,
-      currentpaper: [
-        {
-          paperid: "", //论文编号
-          papername: "", //论文标题
-          paperauthor: "", //论文作者
-          papertime: "", //论文发表时间
-        },
-      ],
+      currentpaper: [],
       paperForm: [
         //论文表单
       ],
