@@ -121,6 +121,8 @@ export default {
             a = res.data.research_portal_id;
             if (a == "-1") {
               window.sessionStorage.setItem("ifmyself", 1);
+              window.sessionStorage.setItem("author_id", "111");
+              window.sessionStorage.setItem("author_name", "xxx");
               this.$router.push("/BlankPortal");
             } else {
               window.sessionStorage.setItem("ifmyself", 1);
