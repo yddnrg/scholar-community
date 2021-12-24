@@ -233,15 +233,14 @@ export default {
 
     //根据门户id获取信息
     //基本信息
-    // this.portalid=1;
+    var pid = parseInt(this.portalid);
     await this.$http
       .post("/researchportal/getbyid", {
-        research_portal_id: this.portalid,
+        research_portal_id: pid,
       })
       .then((res) => {
         console.log(res);
         if (res.data.success === "true") {
-          this.$message.success(res.data.message);
           //根据portalid，要来对应的portalname、imgurl、introduction和papertotal
           this.portalname = res.data.research_portal.research_name;
           this.introduction = res.data.research_portal.description;
@@ -249,6 +248,8 @@ export default {
           this.userid = res.data.research_portal.users_id;
           this.imgurl = "http://139.9.128.192:8081/" + res.data.avatar;
           this.authorid = res.data.research_portal.author_id;
+        } else {
+          this.$message(res.data.message);
         }
       })
       .catch((err) => {
@@ -580,9 +581,6 @@ export default {
       window.open(href, "_blank");
     },
     deletepaper(row) {
-      this.$alert("您正在删除文章", "warning", {
-        confirmButtonText: "确定",
-      });
       var pid = row.paperid;
       var i = 0,
         j = 0;
