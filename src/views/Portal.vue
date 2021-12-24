@@ -178,7 +178,7 @@
             <el-input v-model="upload.authors"></el-input>
           </el-form-item>
           <el-form-item label="文献关键词(按空格分开)">
-            <el-input v-model="upload.keywordList"></el-input>
+            <el-input v-model="upload.keywords"></el-input>
           </el-form-item>
           <el-form-item label="文献发表年份">
             <el-input-number
@@ -303,7 +303,7 @@ export default {
         abst: "", //摘要
         authors: "",
         doi: "",
-        keywordList: "",
+        keywords: "",
         lang: "",
         n_citation: 0,
         url: [],
@@ -345,20 +345,14 @@ export default {
       this.isUpload = true;
     },
     reset_upload() {
-      this.upload = {
-        title: "",
-        abst: "", //摘要
-        authors: "",
-        doi: "",
-        keywordList: "",
-        lang: "",
-        n_citation: 0,
-        url: [],
-        venue: {
-          raw: "", //期刊名
-        },
-        year: 2021, //发布时间年份
-      };
+      this.upload.title = "";
+      this.upload.abst = "";
+      this.upload.authors = "";
+      this.upload.doi = "";
+      this.upload.keywords = "";
+      this.upload.lang = "";
+      this.upload.venue = { raw: "" };
+      this.upload.year = 2021;
     },
     upload_paper() {
       this.isUpload = true;
@@ -385,10 +379,10 @@ export default {
         this.$message.info("文献语种未填写!");
         return;
       }
-      if (this.upload.venue.raw == "") {
-        this.$message.info("文献发表期刊未填写!");
-        return;
-      }
+      // if (this.upload.venue.raw == "") {
+      //   this.$message.info("文献发表期刊未填写!");
+      //   return;
+      // }
       if (this.upload.year == "") {
         this.$message.info("文献发表年份未填写!");
         return;
@@ -401,10 +395,9 @@ export default {
         this.upload.authorList.push(item);
       }
       this.upload.authorList[0].id = this.authorid;
-      this.upload.keywordList = this.upload.keywordList.split(" ");
-      this.upload = JSON.stringify(this.upload);
+      this.upload.keywordList = this.upload.keywords.split(" ");
       this.$refs.upload_file.submit();
-      this.isUpload = false;
+      // this.isUpload = false;
     },
     async uploadFile(params) {
       console.log(this.upload);
@@ -414,7 +407,7 @@ export default {
       const formData = new FormData();
       formData.set("avatar", params.file);
       formData.set("user_id", user_id);
-      formData.append("content", this.upload);
+      formData.append("content", JSON.stringify(this.upload));
       formData.append(
         "session_id",
         window.sessionStorage.getItem("session_id")

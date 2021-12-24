@@ -717,18 +717,33 @@ export default {
       this.btn_claim_reject = false;
       this.btn_claim_pass = false;
       if (isPass) {
+        this.$http.post("/agreePaperGetApplication", {
+          apply_id: this.claim_refer.apply_id,
+          user_id: this.claim_refer.user_id,
+          session_id: this.session_id,
+        });
+        // .then((res) => {
+        //   if (res.data.success === "true") {
+        //     this.$message.success("提交成功!");
+        //   } else {
+        //     this.$message.error(res.data.message);
+        //   }
+        // });
         this.$http
-          .post("/agreePaperGetApplication", {
-            apply_id: this.claim_refer.apply_id,
-            user_id: this.claim_refer.user_id,
-            session_id: this.session_id,
+          .post("/setPaperAuthorId", {
+            paperId: this.claim_refer.paper_id,
+            authorId: this.claim_refer.author_id,
+            authorName: this.claim_refer.research_portal.research_name,
           })
           .then((res) => {
-            if (res.data.success === "true") {
-              this.$message.success("提交成功!");
+            if (res.data.status === true) {
+              this.$message.success("认领成功,审核通过!");
             } else {
-              this.$message.error(res.data.message);
+              this.$message.success("审核通过,已将该作者添加到文献作者中!");
             }
+          })
+          .catch((err) => {
+            this.$message.error("添加信息失败!");
           });
       } else {
         this.$http

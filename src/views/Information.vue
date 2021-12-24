@@ -290,7 +290,8 @@ export default {
         .post("/relatedrecommend", { keywordList: keywords })
         .then((res) => {
           var re = this.clone(res.data.result);
-          if (re.length > 5) re = re.slice(0, 5);
+          if (re.length > 9) re = re.slice(3, 8);
+          else if (re.length > 6) re = re.slice(1, 5);
           this.relative = re;
         });
     },
