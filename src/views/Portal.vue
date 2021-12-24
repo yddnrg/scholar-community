@@ -625,6 +625,10 @@ export default {
         })
         .then((res) => {
           this.imgurl = "http://139.9.128.192:8081/" + res.data.avatar;
+          this.$store.commit(
+            "edit_avatar",
+            "http://139.9.128.192:8081/" + res.data.avatar
+          );
           alert("更换头像成功,请刷新页面");
         })
         .catch((err) => {

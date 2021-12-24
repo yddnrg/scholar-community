@@ -7,6 +7,7 @@ export default new Vuex.Store({
   state: {
     isLogin: false,
     isAdminLogin: false,
+    avatar_url: "",
     // search: {
     //   keyword: "",
     //   option: "",
@@ -14,6 +15,9 @@ export default new Vuex.Store({
     // }
   },
   mutations: {
+    edit_avatar(state, url) {
+      state.avatar_url = url;
+    },
     login(state) {
       state.isLogin = true;
       var user = {
