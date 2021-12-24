@@ -141,7 +141,7 @@ export default {
   },
   created() {
     this.$store.commit("initLog"); //可以刷新恢复登录状态
-    var id = window.sessionStorage.getItem("user_id");
+    // var id = window.sessionStorage.getItem("user_id");
     // if (id < 0) this.$router.push("/Manage"); //是管理员,push到管理员界面
     this.user_avatar =
       "http://139.9.128.192:8081/" +

@@ -262,17 +262,17 @@
           <div class="box">
             <div class="remain">剩余审核数: {{ refer_num }}</div>
             <div class="h3">申请人</div>
-            <div class="item">
+            <div class="item" v-if="Object.keys(claim_refer).length !== 0">
               用户姓名: {{ claim_refer.research_portal.research_name }}
             </div>
             <div class="item">
               用户ID: <span>{{ claim_refer.user_id }}</span>
             </div>
-            <div class="item">
+            <div class="item" v-if="Object.keys(claim_refer).length !== 0">
               用户单位:
               <span>{{ claim_refer.research_portal.research_org }}</span>
             </div>
-            <div class="item">
+            <div class="item" v-if="Object.keys(claim_refer).length !== 0">
               用户身份:
               <span>{{ claim_refer.research_portal.research_position }}</span>
             </div>
@@ -457,6 +457,7 @@ export default {
     out() {
       var session_id = window.sessionStorage.getItem("session_id");
       var user_id = window.sessionStorage.getItem("user_id");
+      user_id = new Number(user_id);
       this.$http
         .post("/user/logout", {
           session_id: session_id,
@@ -634,9 +635,10 @@ export default {
           name: this.portal.research_name,
           org: this.portal.user_unit,
         });
-        var author_id = data.authorInfo.id;
-        var paper_number = data.authorInfo.n_pubs;
-        var references_number = data.authorInfo.n_citation;
+        var d = data.result[0];
+        var author_id = d.id;
+        var paper_number = d.n_pubs;
+        var references_number = d.n_citation;
         this.$http
           .post("/addResearchPortal", {
             user_id: this.portal.user_id,
@@ -763,7 +765,7 @@ export default {
     },
     next_portal() {
       //请求下一个门户申请
-      this.claim_loading = true;
+      this.portal_loading = true;
       var session_id = window.sessionStorage.getItem("session_id");
       this.$http
         .post("/getApplyResearchPortal", { session_id: session_id })

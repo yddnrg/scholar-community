@@ -399,7 +399,7 @@ export default {
       this.$refs.upload_file.submit();
       // this.isUpload = false;
     },
-    async uploadFile(params) {
+    uploadFile(params) {
       console.log(this.upload);
       //上传材料
       var user_id = window.sessionStorage.getItem("user_id");
