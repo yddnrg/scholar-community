@@ -96,7 +96,7 @@ export default {
       return JSON.parse(JSON.stringify(obj));
     },
     handleClick(row) {
-      var pid = row.paperid;
+      var pid = row.paper_id;
       console.log(pid);
       const { href } = this.$router.resolve("/Information/" + pid);
       window.open(href, "_blank");

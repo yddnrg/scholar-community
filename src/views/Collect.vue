@@ -32,7 +32,7 @@
                     >查看</el-button
                   >
                   <el-button
-                    @click="deletepaper(scope.row, paperForm)"
+                    @click="deletepaper(scope.row,scope.$index, paperForm)"
                     type="danger"
                     size="small"
                     >取消收藏</el-button
@@ -89,12 +89,12 @@ export default {
       return JSON.parse(JSON.stringify(obj));
     },
     handleClick(row) {
-      var pid = row.paperid;
+      var pid = row.paper_id;
       console.log(pid);
       const { href } = this.$router.resolve("/Information/" + pid);
       window.open(href, "_blank");
     },
-    deletepaper(row, data) {
+    deletepaper(row,index, data) {
       var pid = row.paper_id;
       console.log(pid);
       this.$http
@@ -109,7 +109,8 @@ export default {
         .catch((err) => {
           this.$message.error("网络错误");
         });
-      data.splice(row, 1);
+      data.splice(index, 1);
+      
     },
     getCollections() {
       this.$http
